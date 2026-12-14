@@ -49,7 +49,7 @@ function useBackHandler(active, onBack) {
 }
 
 const STORAGE_KEYS = {
-  classes: "hanyangmap.classes.v1",
+  classes: "hanyangmap.classes.v2",   // v2: 기본 시간표를 비움 (예전 v1 저장값은 안 씀)
   favs: "hanyangmap.favs.v1",
   history: "hanyangmap.history.v1",
   settings: "hanyangmap.settings.v1",
@@ -185,6 +185,12 @@ function AppProvider({ children }) {
     setClasses((list) => list.filter((c) => c.id !== id));
   }
 
+  // 설정 > 예시 시간표 불러오기: 지금 시간표를 예시 수업들로 바꿔요
+  function loadSampleClasses() {
+    setClasses(SAMPLE_CLASSES);
+    toast("예시 시간표를 불러왔어요");
+  }
+
   function resetAll() {
     setClasses(DEFAULT_CLASSES);
     setFavs(DEFAULT_FAVS);
@@ -195,7 +201,7 @@ function AppProvider({ children }) {
   }
 
   const value = {
-    classes, saveClass, deleteClass,
+    classes, saveClass, deleteClass, loadSampleClasses,
     favs, isFav, toggleFav,
     history, addHistory, removeHistory,
     settings, setSetting,

@@ -2,8 +2,11 @@
 // - roomId → ROOMS의 id와 연결 (건물·층·평면도 핀 위치를 거기서 가져옴)
 // - type: "general" = 교양(초록 책 아이콘), "major" = 전공(파란 학사모 아이콘)
 // - days: 0=월 1=화 2=수 3=목 4=금 (여러 요일 가능)
-// 앱에서 시간표를 편집하면 localStorage에 저장되고, 이 파일은 처음 기본값으로만 쓰여요.
-const DEFAULT_CLASSES = [
+// 처음 시간표는 비어 있어요 (DEFAULT_CLASSES = []).
+// SAMPLE_CLASSES는 예시 시간표 — 마이페이지 > 설정 > "예시 시간표 불러오기"를 누르면 들어가요.
+// 앱에서 시간표를 편집하면 localStorage에 저장돼요.
+const DEFAULT_CLASSES = [];
+const SAMPLE_CLASSES = [
   { id: "c1", title: "모바일앱개발",            type: "major",   days: [0], start: "09:00", end: "12:00", roomId: "fusion-303" },
   { id: "c2", title: "학술영어",                type: "general", days: [1], start: "11:00", end: "13:00", roomId: "conf-101" },
   { id: "c3", title: "데이터사이언스의이해",     type: "major",   days: [1], start: "14:00", end: "17:00", roomId: "sol-415" },

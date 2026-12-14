@@ -137,7 +137,7 @@ function notifPermission() {
 
 // 설정 (Figma "설정 · 수업 알림 켬/끔", "휴대폰 알림 권한 꺼짐")
 function SettingsScreen() {
-  const { settings, setSetting, nav, toast, resetAll } = useApp();
+  const { settings, setSetting, nav, toast, resetAll, loadSampleClasses } = useApp();
   const [perm, setPerm] = React.useState(notifPermission);
 
   async function change(name, value) {
@@ -186,10 +186,16 @@ function SettingsScreen() {
         )}
 
         <h2 className="my-section">데이터</h2>
+        <button className="setting-row" onClick={loadSampleClasses}>
+          <span className="setting-text">
+            <strong>예시 시간표 불러오기</strong>
+            <span>모바일앱개발 등 예시 수업 {SAMPLE_CLASSES.length}개로 시간표를 채워요</span>
+          </span>
+        </button>
         <button className="setting-row" onClick={resetAll}>
           <span className="setting-text">
             <strong>처음 상태로 되돌리기</strong>
-            <span>시간표·즐겨찾기·길찾기 이력·알림 설정을 기본값으로</span>
+            <span>시간표 비우기, 즐겨찾기·길찾기 이력·알림 설정은 기본값으로</span>
           </span>
         </button>
       </div>
