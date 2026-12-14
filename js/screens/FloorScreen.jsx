@@ -236,7 +236,6 @@ function FloorScreen({ buildingId, floor: initialFloor, roomId }) {
           <PinchZoom baseW={860}>
             <FloorPlan floor={floor} rooms={rooms} selectedId={selectedId} onPinClick={pickRoom} extraPin={extraPin} />
           </PinchZoom>
-          <p className="zoom-help">두 손가락으로 벌리거나 오므려서 크기를 바꿀 수 있어요</p>
         </div>
       )}
     </div>

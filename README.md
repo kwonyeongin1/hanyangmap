@@ -59,3 +59,8 @@ python serve.py
 - Babel standalone은 파일마다 따로 변환해서 `{ a, ...rest } = obj` 같은 **객체 나머지 문법을 쓰면 오류**가 나요.
 - 카카오 **REST API 키, 어드민 키는 코드에 넣지 마세요.** (JavaScript 키만 공개용)
 - 경로 데이터 © OpenStreetMap contributors (ODbL)
+
+## 배포 (GitHub Pages)
+- 사이트: https://kwonyeongin1.github.io/hanyangmap/
+- GitHub Pages는 파일을 10분 동안 캐시해서, 휴대폰 크롬이 예전 파일을 계속 쓸 수 있어요.
+  그래서 index.html의 js/css 주소 뒤에 `?v=버전`을 붙여 뒀어요. **수정해서 올릴 때마다 이 버전을 바꿔 주세요.**
