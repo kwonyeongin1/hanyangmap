@@ -706,3 +706,13 @@ input { font-family: inherit; letter-spacing: inherit; }
   background: #111827; color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center;
   border: 2px solid #fff; box-shadow: 0 2px 6px rgba(17,24,39,0.3);
 }
+
+/* 검색 화면 최근 검색어 */
+.recent-search { padding: 8px 0; }
+.recent-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; }
+.recent-head strong { font-size: 15px; }
+.recent-head .text-btn { font-size: 13px; color: var(--text-sub); }
+.recent-row { display: flex; align-items: center; border-bottom: 1px solid var(--line, #EEF0F3); }
+.recent-text { flex: 1; display: flex; align-items: center; gap: 10px; padding: 13px 0; font-size: 15px; color: var(--text); text-align: left; }
+.recent-text svg { color: var(--text-sub); flex-shrink: 0; }
+.recent-del { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: var(--text-sub); }

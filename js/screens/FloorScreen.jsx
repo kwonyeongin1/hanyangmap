@@ -176,7 +176,7 @@ function FloorScreen({ buildingId, floor: initialFloor, roomId }) {
           <div className="selected-room">
             <div>
               <strong>{selected.number}호 · {selected.name}</strong>
-              <span>{selected.x == null ? "평면도에 위치 표시가 없는 호실이에요" : "평면도의 빨간 핀 위치예요"}</span>
+              {selected.x == null && <span>평면도에 위치 표시가 없는 호실이에요</span>}
             </div>
             <StarButton kind="rooms" id={selected.id} />
           </div>
@@ -185,7 +185,7 @@ function FloorScreen({ buildingId, floor: initialFloor, roomId }) {
           <div className="selected-room">
             <div>
               <strong>🖨 {printer.name}</strong>
-              <span>{printer.verified ? "평면도의 빨간 핀 위치예요" : "평면도의 기기 아이콘 기준 위치예요 (확인 전)"}</span>
+              {!printer.verified && <span>평면도의 기기 아이콘 기준 위치예요 (확인 전)</span>}
             </div>
           </div>
         )}

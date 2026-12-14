@@ -61,7 +61,6 @@ function ClassForm({ cls, defaultDay, onClose }) {
         <span className={room ? "" : "placeholder"}>{room ? DB.roomLabel(room) : "강의실 선택"}</span>
         <IconChevron />
       </button>
-      <p className="field-help">강의실을 선택하면 길찾기에 바로 연결돼요</p>
 
       <label className="field-label">구분</label>
       <div className="segmented">
@@ -125,7 +124,6 @@ function RoomPicker({ onPick, onClose }) {
         <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="예: 융합교육관 303, 솔성관 415" />
       </div>
       <div className="picker-list">
-        {!q.trim() && <EmptyState>건물 이름이나 호실 번호로 찾아보세요</EmptyState>}
         {q.trim() && list.length === 0 && <EmptyState>검색 결과가 없어요</EmptyState>}
         {list.slice(0, 60).map((r) => (
           <ListRow
