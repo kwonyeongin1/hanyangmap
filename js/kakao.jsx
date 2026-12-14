@@ -111,21 +111,26 @@ function fitPoints(map, points, sheetPx) {
 }
 
 // ---- 내 위치 ----
-// GPS 위치가 캠퍼스에서 3km 넘게 떨어져 있거나 못 받으면 정문을 출발점으로 써요.
+// - 움직이면 따라가요 (watchPosition)
+// - 반환값 lat/lng = 길찾기 출발점: 캠퍼스 3km 안이면 GPS, 멀거나 못 받으면 정문
+// - gps = 실제 GPS 위치 (지도 빨간 점·내 위치 버튼은 멀리 있어도 이 위치를 보여줘요)
 function useMyLocation() {
-  const [loc, setLoc] = React.useState({ ...MAP_PLACES.mainGate, source: "default" });
+  const [gps, setGps] = React.useState(null);
   React.useEffect(() => {
     if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(
+    const id = navigator.geolocation.watchPosition(
       (pos) => {
         const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        if (distanceM(p, MAP_PLACES.campusCenter) < 3000) setLoc({ ...p, source: "gps" });
+        // 몇 m 안 되는 흔들림은 무시 (지도를 계속 다시 그리지 않게)
+        setGps((old) => (old && distanceM(old, p) < 5 ? old : p));
       },
       () => {},
-      { enableHighAccuracy: true, timeout: 6000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
     );
+    return () => navigator.geolocation.clearWatch(id);
   }, []);
-  return loc;
+  if (gps && distanceM(gps, MAP_PLACES.campusCenter) < 3000) return { ...gps, source: "gps", gps };
+  return { ...MAP_PLACES.mainGate, source: "default", gps };
 }
 
 // ---- 거리, 도보 시간 ----

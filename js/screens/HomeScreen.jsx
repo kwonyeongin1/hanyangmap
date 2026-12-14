@@ -149,7 +149,8 @@ function HomeScreen() {
       }
     });
   }
-  pins.push({ key: `me-${me.lat}-${me.lng}`, lat: me.lat, lng: me.lng, z: 3, html: pinHtml.me("") });
+  const here = me.gps || me;   // 실제 GPS가 있으면 캠퍼스 밖이어도 그 위치에 빨간 점
+  pins.push({ key: `me-${here.lat}-${here.lng}`, lat: here.lat, lng: here.lng, z: 3, html: pinHtml.me("") });
   } else {
     pins.push(...routePins(route, routeTarget, me));
   }
@@ -175,7 +176,8 @@ function HomeScreen() {
   }
   function locateMe() {
     if (!map) return;
-    panToAboveSheet(map, me.lat, me.lng, sheetPx);
+    const here = me.gps || me;
+    panToAboveSheet(map, here.lat, here.lng, sheetPx);
   }
 
   return (
