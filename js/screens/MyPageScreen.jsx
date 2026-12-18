@@ -257,7 +257,8 @@ function useGeoPermission() {
 }
 
 const NOTIF_LABEL = { granted: "허용", denied: "허용 안 함", default: "설정 안 함", unsupported: "지원 안 됨" };
-const GEO_LABEL = { granted: "앱 사용 중", denied: "사용 안 함", prompt: "설정 안 함", unsupported: "지원 안 됨" };
+// 알림·위치 권한 상태는 같은 말로 보여줘요
+const GEO_LABEL = { granted: "허용", denied: "허용 안 함", prompt: "설정 안 함", unsupported: "지원 안 됨" };
 const ALERT_MINUTES = [5, 10, 15];
 
 // 설정 메뉴 한 줄 (Figma "설정 / 메뉴 행"): 이름 ··· 상태 ›

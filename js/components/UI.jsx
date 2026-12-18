@@ -1,9 +1,10 @@
 // 여러 화면에서 같이 쓰는 작은 컴포넌트들
 
 // 상단 헤더: 뒤로가기 + 가운데 제목(+부제) + 오른쪽 버튼
-function Header({ title, sub, onBack, right }) {
+function Header({ title, sub, onBack, right, wide }) {
+  // wide: 오른쪽에 버튼이 2개일 때 양쪽 칸을 넓혀서 제목이 가운데 그대로 있게
   return (
-    <header className="header">
+    <header className={"header" + (wide ? " wide" : "")}>
       <div className="header-side">
         {onBack && (
           <button className="icon-btn" onClick={onBack} aria-label="뒤로">

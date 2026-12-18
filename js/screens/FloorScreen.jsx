@@ -87,7 +87,7 @@ function PinchZoom({ baseW, children }) {
 }
 
 function FloorScreen({ buildingId, floor: initialFloor, roomId }) {
-  const { nav, toast } = useApp();
+  const { nav, toast, showOnMap } = useApp();
   const building = DB.building(buildingId);
   const startRoom = roomId && DB.room(roomId);
   const [floorId, setFloorId] = React.useState(
@@ -147,7 +147,16 @@ function FloorScreen({ buildingId, floor: initialFloor, roomId }) {
         title={building.name}
         sub={`${building.name} · ${DB.floorLabel(floorId)} · 평면도`}
         onBack={nav.pop}
-        right={<StarButton kind="buildings" id={building.code} />}
+        wide
+        right={
+          <>
+            {/* 지도에서 보기: 홈 지도로 가서 이 건물(고른 호실 포함) 시트 열기 → 거기서 길 찾기 */}
+            <button className="icon-btn map-view" onClick={() => showOnMap("campus", building.code, selectedId)} aria-label="지도에서 보기">
+              <IconMapView size={23} />
+            </button>
+            <StarButton kind="buildings" id={building.code} />
+          </>
+        }
       />
 
       <div className="floor-tabs">

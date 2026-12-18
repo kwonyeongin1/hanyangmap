@@ -244,3 +244,15 @@ function ClassTypeIcon({ type, size = 44 }) {
     </span>
   );
 }
+
+// 지도에서 보기 (지도 + 핀) — 내부도 화면 제목 옆
+function IconMapView({ size = 24 }) {
+  return (
+    <Svg size={size} strokeWidth="1.9">
+      <path d="M12 18.5l-3-1.5-6 3V7l6-3 6 3 6-3v7.5" />
+      <path d="M9 4v13M15 7v5.5" />
+      <path d="M21.12 20.12a3 3 0 1 0-4.24 0c.42.42 1.13 1.05 2.12 1.88 1.05-.89 1.76-1.52 2.12-1.88z" />
+      <path d="M19 18v.01" />
+    </Svg>
+  );
+}

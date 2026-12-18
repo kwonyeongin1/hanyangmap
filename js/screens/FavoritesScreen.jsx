@@ -57,7 +57,7 @@ function FavRow({ mark, title, badges, sub, editing, onOpen, onRemove, removeLab
 
 function FavoritesScreen() {
   const app = useApp();
-  const { favs, toggleFav, classes, nav } = app;
+  const { favs, toggleFav, nav } = app;
   const [editing, setEditing] = React.useState(false);
   useBackHandler(editing, () => setEditing(false));   // 휴대폰 뒤로가기 = 편집 끝
 
@@ -67,9 +67,9 @@ function FavoritesScreen() {
   const empty = !buildings.length && !rooms.length && !events.length;
 
   // 강의실 부제: 그 강의실에서 듣는 수업 이름이 있으면 수업 이름, 없으면 호실 이름
+  // 강의실 아래 작은 글씨: 시간표 과목명 말고 강의실 이름 (예: 소극장, 강의실)
   function roomSub(r) {
-    const c = classes.find((x) => x.roomId === r.id);
-    return c ? c.title : r.name;
+    return r.name;
   }
 
   return (
