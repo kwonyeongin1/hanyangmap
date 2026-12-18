@@ -68,7 +68,7 @@ const DEFAULT_HISTORY = [
   { kind: "campus", id: "110", roomId: "design-206-1", note: "디자인공학드로잉&3D실습2" },
 ].map((h, i) => ({ ...h, key: `${h.kind}-${h.id}-${h.roomId || ""}`, at: 1 - i }));
 
-const DEFAULT_SETTINGS = { classAlert: true, eventAlert: true };
+const DEFAULT_SETTINGS = { classAlert: true, eventAlert: true, classAlertMin: 10 };
 
 const DEFAULT_FAVS = {
   buildings: ["202", "317"],          // 동 번호
@@ -125,6 +125,9 @@ function AppProvider({ children }) {
   function addHistory(item) {
     const key = `${item.kind}-${item.id}-${item.roomId || ""}`;
     setHistory((list) => [{ ...item, key, at: Date.now() }, ...list.filter((h) => h.key !== key)].slice(0, 30));
+  }
+  function clearHistory() {
+    setHistory([]);
   }
   function removeHistory(key) {
     setHistory((list) => list.filter((h) => h.key !== key));
@@ -223,7 +226,7 @@ function AppProvider({ children }) {
   const value = {
     classes, saveClass, deleteClass, loadSampleClasses,
     favs, isFav, toggleFav,
-    history, addHistory, removeHistory,
+    history, addHistory, removeHistory, clearHistory,
     searches, addSearch, removeSearch, clearSearches,
     typed, addTyped,
     settings, setSetting,

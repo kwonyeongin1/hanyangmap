@@ -91,12 +91,12 @@ function MyPageScreen() {
           </div>
         )}
 
-        <h2 className="my-section">알림</h2>
+        <h2 className="my-section">설정</h2>
         <button className="my-card alert-shortcut" onClick={() => nav.push("settings")}>
-          <span className="alert-icon"><IconAlertBell /></span>
+          <span className="alert-icon"><IconGear size={26} /></span>
           <span className="setting-text">
-            <strong>알림 설정</strong>
-            <span>수업 시작 · 저장한 행사</span>
+            <strong>앱 설정</strong>
+            <span>알림 · 권한 · 데이터 관리</span>
           </span>
           <span className="alert-chev">›</span>
         </button>
@@ -108,20 +108,44 @@ function MyPageScreen() {
 
 // 길찾기 이력 전체 (Figma "길찾기 이력 · 전체 목록")
 function HistoryScreen() {
-  const { history, nav } = useApp();
+  const { history, nav, clearHistory, toast } = useApp();
   const del = useHistoryDelete();
+  // "전체 삭제"는 검색 화면처럼 아래 선택지로 한 번 더 물어봐요
+  const [askClear, setAskClear] = React.useState(false);
   return (
     <div className="screen mypage my-home">
       <Header title="길찾기 이력" onBack={nav.pop} />
       <div className="list-page my-list">
-        {history.length === 0 && <EmptyState>아직 길찾기 기록이 없어요</EmptyState>}
-        {history.length > 0 && (
-          <div className="my-card history-card">
-            {history.map((h) => <HistoryRow key={h.key} item={h} onMore={del.ask} />)}
+        {history.length === 0 && (
+          <div className="empty-page-in">
+            <EmptyCard
+              icon={<IconClock size={28} />}
+              title="아직 길찾기 기록이 없어요"
+              desc={<>건물이나 강의실로 길찾기를 시작하면<br />최근 기록을 이곳에서 볼 수 있어요.</>}
+              button="길찾기 시작하기"
+              onClick={() => nav.replace("search")}
+            />
           </div>
+        )}
+        {history.length > 0 && (
+          <>
+            <div className="recent-head history-head">
+              <strong>최근 길찾기</strong>
+              <button className="text-btn" onClick={() => setAskClear(true)}>전체 삭제</button>
+            </div>
+            <div className="my-card history-card">
+              {history.map((h) => <HistoryRow key={h.key} item={h} onMore={del.ask} />)}
+            </div>
+          </>
         )}
       </div>
       {del.sheet}
+      {askClear && (
+        <ActionSheet
+          onClose={() => setAskClear(false)}
+          actions={[{ label: "길찾기 이력 전체 삭제", danger: true, onClick: () => { clearHistory(); toast("길찾기 이력을 지웠어요"); } }]}
+        />
+      )}
     </div>
   );
 }
@@ -142,70 +166,233 @@ function notifPermission() {
   return Notification.permission;
 }
 
-// 설정 (Figma "설정 · 수업 알림 켬/끔", "휴대폰 알림 권한 꺼짐")
-function SettingsScreen() {
-  const { settings, setSetting, nav, toast, resetAll, loadSampleClasses } = useApp();
-  const [perm, setPerm] = React.useState(notifPermission);
+// 휴대폰 시스템 알림 띄우기
+// 서비스 워커(sw.js)가 있으면 그걸로 (안드로이드 크롬은 이 방법만 돼요), 없으면 new Notification()
+async function showSystemNotification(title, body) {
+  if (notifPermission() !== "granted") return false;
+  const opts = { body, icon: "assets/logo.png", badge: "assets/logo.png" };
+  try {
+    if ("serviceWorker" in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) { await reg.showNotification(title, opts); return true; }
+    }
+    new Notification(title, opts);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 
+// 시연용 테스트 알림 내용: 시간표에 수업이 있으면 그 수업으로, 없으면 예시 수업으로
+function testAlertContent(classes) {
+  const c = classes[0];
+  if (c) {
+    const room = DB.room(c.roomId);
+    return { title: `${c.title} 수업이 곧 시작해요`, body: `${c.start} · ${room ? DB.roomLabel(room) : "강의실 미정"}` };
+  }
+  return { title: "모바일앱개발 수업이 곧 시작해요", body: "10:30 · 융합교육관 303호" };
+}
+
+// 가운데 확인 창 (Figma "공통 / 작업 확인창"): 제목, 설명, [취소][확인]
+function ConfirmDialog({ title, desc, confirmLabel, onConfirm, onClose }) {
+  useBackHandler(true, onClose);
+  const host = document.querySelector(".phone") || document.body;
+  return ReactDOM.createPortal(
+    <div className="sheet-backdrop confirm" onClick={onClose}>
+      <div className="confirm-box" role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>
+        <strong>{title}</strong>
+        <p>{desc}</p>
+        <div className="confirm-btns">
+          <button className="confirm-cancel" onClick={onClose}>취소</button>
+          <button className="confirm-ok" onClick={() => { onConfirm(); onClose(); }}>{confirmLabel}</button>
+        </div>
+      </div>
+    </div>,
+    host
+  );
+}
+
+// 빈 상태 카드 (Figma "공통 / 빈 상태 안내")
+function EmptyCard({ icon, title, desc, button, onClick }) {
+  return (
+    <div className="empty-card">
+      <span className="empty-card-icon">{icon}</span>
+      <strong>{title}</strong>
+      <p>{desc}</p>
+      {button && <button className="empty-card-btn" onClick={onClick}>{button}</button>}
+    </div>
+  );
+}
+
+// 휴대폰 종류 (권한 안내 문구를 다르게 보여 주려고)
+function phoneKind() {
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+  if (/Android/i.test(ua)) return "android";
+  return "pc";
+}
+// 차단된 권한을 다시 켜는 방법 (웹은 휴대폰 설정 화면을 직접 열 수 없어서 안내만 해요)
+function permGuide(what) {
+  const k = phoneKind();
+  if (k === "ios") return `아이폰 설정 → ${what === "알림" ? "알림" : "개인정보 보호 → 위치 서비스"} → 하냥맵(또는 Safari)에서 허용해 주세요`;
+  if (k === "android") return `주소창 왼쪽 아이콘 → 권한 → ${what} → 허용으로 바꿔 주세요`;
+  return `주소창의 자물쇠 → ${what} → 허용으로 바꿔 주세요`;
+}
+
+// 위치 권한 상태: "granted" | "denied" | "prompt" | "unsupported"
+function useGeoPermission() {
+  const [state, setState] = React.useState("prompt");
+  React.useEffect(() => {
+    if (!navigator.geolocation) { setState("unsupported"); return; }
+    if (!navigator.permissions) return;
+    let status;
+    navigator.permissions.query({ name: "geolocation" }).then((st) => {
+      status = st;
+      setState(st.state);
+      st.onchange = () => setState(st.state);
+    }).catch(() => {});
+    return () => { if (status) status.onchange = null; };
+  }, []);
+  return [state, setState];
+}
+
+const NOTIF_LABEL = { granted: "허용", denied: "허용 안 함", default: "설정 안 함", unsupported: "지원 안 됨" };
+const GEO_LABEL = { granted: "앱 사용 중", denied: "사용 안 함", prompt: "설정 안 함", unsupported: "지원 안 됨" };
+const ALERT_MINUTES = [5, 10, 15];
+
+// 설정 메뉴 한 줄 (Figma "설정 / 메뉴 행"): 이름 ··· 상태 ›
+function MenuRow({ title, value, onClick, disabled }) {
+  return (
+    <button className="menu-row" onClick={onClick} disabled={disabled}>
+      <span className="menu-row-title">{title}</span>
+      {value && <span className="menu-row-value">{value}</span>}
+      <span className="menu-row-chev"><IconRowChevron /></span>
+    </button>
+  );
+}
+
+// 설정 (Figma "하냥맵 · 마이페이지 개편안" · 설정)
+function SettingsScreen() {
+  const { settings, setSetting, nav, toast, resetAll, loadSampleClasses, classes, pushAlert } = useApp();
+  const [perm, setPerm] = React.useState(notifPermission);
+  const [geo, setGeo] = useGeoPermission();
+  const [testing, setTesting] = React.useState(false);
+  const [askReset, setAskReset] = React.useState(false);
+  const minutes = settings.classAlertMin || 10;
+
+  async function askNotif() {
+    if (perm !== "default") return perm;
+    let p = perm;
+    try { p = await Notification.requestPermission(); } catch (e) { /* 무시 */ }
+    setPerm(p);
+    return p;
+  }
   async function change(name, value) {
     setSetting(name, value);
     // 알림을 켤 때 아직 권한을 안 물어봤으면 물어보기
-    if (value && perm === "default") {
-      try { setPerm(await Notification.requestPermission()); } catch (e) { /* 무시 */ }
-    }
+    if (value) askNotif();
   }
-  const blocked = (perm === "denied" || perm === "unsupported") && (settings.classAlert || settings.eventAlert);
+  // 권한 줄을 누를 때마다 다시 요청해요.
+  // 브라우저가 물어볼 수 있는 상태면 권한 창이 다시 뜨고,
+  // 이미 "차단"한 경우엔 브라우저가 창을 막아서 휴대폰 설정에서 허용하는 방법을 안내해요.
+  async function tapNotifPerm() {
+    if (perm === "unsupported") return toast(phoneKind() === "ios" ? "아이폰은 홈 화면에 추가한 하냥맵에서만 알림을 받을 수 있어요" : "https 주소에서만 알림을 받을 수 있어요");
+    let p = perm;
+    try { p = await Notification.requestPermission(); } catch (e) { /* 무시 */ }
+    setPerm(p);
+    if (p === "granted") toast("알림이 허용되어 있어요");
+    else if (p === "denied") toast(permGuide("알림"));
+    else toast("알림을 받으려면 권한 창에서 허용을 눌러 주세요");
+  }
+  function tapGeoPerm() {
+    if (geo === "unsupported") return toast("이 브라우저는 위치를 지원하지 않아요");
+    navigator.geolocation.getCurrentPosition(
+      () => { setGeo("granted"); toast("위치 권한이 허용되어 있어요"); },
+      (e) => {
+        if (e.code === 1) { setGeo("denied"); toast(permGuide("위치")); }
+        else toast("위치를 아직 못 찾았어요. 잠시 뒤에 다시 눌러 주세요");
+      },
+      { timeout: 10000 }
+    );
+  }
+  // 휴대폰 설정에서 권한을 바꾸고 돌아오면 상태 다시 읽기
+  React.useEffect(() => {
+    function refresh() { if (!document.hidden) setPerm(notifPermission()); }
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    return () => { document.removeEventListener("visibilitychange", refresh); window.removeEventListener("focus", refresh); };
+  }, []);
+
+  // 테스트 알림: 5초 뒤에 보내요 (그 사이 홈 화면으로 나가면 휴대폰 알림이 뜨는 걸 볼 수 있어요)
+  async function sendTest() {
+    if (testing) return;
+    const p = await askNotif();
+    const a = testAlertContent(classes);
+    setTesting(true);
+    toast(p === "granted" ? "5초 뒤에 테스트 알림이 와요" : "5초 뒤에 알림 목록에 테스트 알림이 와요");
+    setTimeout(async () => {
+      pushAlert({ key: "test-" + Date.now(), title: a.title, body: a.body + " (테스트)" });
+      await showSystemNotification(a.title, a.body);
+      setTesting(false);
+    }, 5000);
+  }
 
   return (
-    <div className="screen mypage">
+    <div className="screen mypage settings-page">
       <Header title="설정" onBack={nav.pop} />
-      <div className="list-page my-list">
-        <h2 className="my-section">알림</h2>
-        <div className="toggle-row">
-          <span className="setting-text">
-            <strong>수업 시작 알림</strong>
-            <span>수업 시작 전에 알림을 받아요</span>
-          </span>
-          <Toggle label="수업 시작 알림" on={settings.classAlert} onChange={(v) => change("classAlert", v)} />
-        </div>
-        <div className="toggle-row">
-          <span className="setting-text">
-            <strong>저장한 행사 알림</strong>
-            <span>저장한 행사의 소식을 받아요</span>
-          </span>
-          <Toggle label="저장한 행사 알림" on={settings.eventAlert} onChange={(v) => change("eventAlert", v)} />
-        </div>
-        <p className="setting-help">휴대폰의 알림 권한이 허용되어 있어야<br />설정한 알림을 받을 수 있어요.</p>
-
-        {blocked && (
-          <div className="perm-card">
-            <strong>휴대폰 알림이 꺼져 있어요</strong>
-            <p>앱에서 알림을 켜도 받을 수 없어요.<br />휴대폰 설정에서 알림을 허용해 주세요.</p>
-            <button
-              className="text-btn primary"
-              onClick={() => toast(perm === "unsupported"
-                ? "https 주소에서만 휴대폰 알림을 받을 수 있어요"
-                : "주소창의 자물쇠 → 알림 → 허용으로 바꿔 주세요")}
-            >
-              휴대폰 설정 열기
-            </button>
+      <div className="list-page set-list">
+        <h2 className="set-section">알림</h2>
+        <div className="set-card">
+          <div className="toggle-row">
+            <span className="setting-text">
+              <strong>수업 시작 알림</strong>
+              <span>수업 시작 전에 알려드려요.</span>
+            </span>
+            <Toggle label="수업 시작 알림" on={settings.classAlert} onChange={(v) => change("classAlert", v)} />
           </div>
-        )}
+          {settings.classAlert && (
+            <div className="alert-min" role="radiogroup" aria-label="수업 알림 시간">
+              {ALERT_MINUTES.map((m) => (
+                <button key={m} role="radio" aria-checked={minutes === m} className={minutes === m ? "on" : ""} onClick={() => setSetting("classAlertMin", m)}>
+                  {m}분 전
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="set-divider" />
+          <div className="toggle-row">
+            <span className="setting-text">
+              <strong>저장한 행사 알림</strong>
+              <span>즐겨찾기한 행사의 소식을 받아요.</span>
+            </span>
+            <Toggle label="저장한 행사 알림" on={settings.eventAlert} onChange={(v) => change("eventAlert", v)} />
+          </div>
+        </div>
+        <div className="set-card set-gap">
+          <MenuRow title={testing ? "테스트 알림 보내는 중…" : "테스트 알림 보내기"} value="5초 뒤" onClick={sendTest} disabled={testing} />
+        </div>
 
-        <h2 className="my-section">데이터</h2>
-        <button className="setting-row" onClick={loadSampleClasses}>
-          <span className="setting-text">
-            <strong>예시 시간표 불러오기</strong>
-            <span>모바일앱개발 등 예시 수업 {SAMPLE_CLASSES.length}개로 시간표를 채워요</span>
-          </span>
-        </button>
-        <button className="setting-row" onClick={resetAll}>
-          <span className="setting-text">
-            <strong>처음 상태로 되돌리기</strong>
-            <span>시간표 비우기, 즐겨찾기·길찾기 이력·알림 설정은 기본값으로</span>
-          </span>
-        </button>
+        <h2 className="set-section">기록 및 권한</h2>
+        <div className="set-card">
+          <MenuRow title="알림 권한" value={NOTIF_LABEL[perm]} onClick={tapNotifPerm} />
+          <MenuRow title="위치 권한" value={GEO_LABEL[geo]} onClick={tapGeoPerm} />
+        </div>
+
+        <h2 className="set-section">데이터 관리</h2>
+        <div className="set-card set-gap">
+          <MenuRow title="예시 시간표 불러오기" value={`수업 ${SAMPLE_CLASSES.length}개`} onClick={loadSampleClasses} />
+        </div>
+        <button className="set-card reset-btn" onClick={() => setAskReset(true)}>초기화</button>
       </div>
+      {askReset && (
+        <ConfirmDialog
+          title="초기화할까요?"
+          desc={<>이 기기에서 초기화합니다.<br />기존 마이 데이터가 삭제됩니다.</>}
+          confirmLabel="초기화"
+          onConfirm={resetAll}
+          onClose={() => setAskReset(false)}
+        />
+      )}
     </div>
   );
 }
@@ -222,11 +409,14 @@ function AlertsScreen() {
     <div className="screen mypage">
       <Header title="알림" onBack={nav.pop} />
       {alerts.length === 0 ? (
-        <div className="alerts-empty">
-          <span className="bell"><IconBell size={28} /></span>
-          <strong>아직 도착한 알림이 없어요</strong>
-          <p>수업과 저장한 행사 알림을<br />이곳에서 확인할 수 있어요.</p>
-          <button className="btn soft" onClick={() => nav.push("settings")}>알림 설정하기</button>
+        <div className="list-page empty-page">
+          <EmptyCard
+            icon={<IconAlertBell />}
+            title="아직 도착한 알림이 없어요"
+            desc={<>수업과 저장한 행사 알림을<br />이곳에서 확인할 수 있어요.</>}
+            button="알림 설정하기"
+            onClick={() => nav.push("settings")}
+          />
         </div>
       ) : (
         <div className="list-page my-list">
@@ -245,7 +435,7 @@ function AlertsScreen() {
   );
 }
 
-// 수업 시작 10분 전 알림 (앱이 열려 있는 동안 1분마다 확인)
+// 수업 시작 N분 전 알림 (설정에서 5·10·15분 고르기, 앱이 열려 있는 동안 1분마다 확인)
 function useClassAlerts() {
   const { classes, settings, pushAlert } = useApp();
   React.useEffect(() => {
@@ -258,7 +448,7 @@ function useClassAlerts() {
       classes.filter((c) => c.days.includes(day)).forEach((c) => {
         const [h, m] = c.start.split(":").map(Number);
         const left = h * 60 + m - mins;
-        if (left > 0 && left <= 10) {
+        if (left > 0 && left <= (settings.classAlertMin || 10)) {
           const alert = {
             key: `class-${c.id}-${now.toDateString()}`,
             title: `${c.title} 수업이 곧 시작해요`,
@@ -268,7 +458,7 @@ function useClassAlerts() {
           let shown = false;
           try { shown = !!sessionStorage.getItem(alert.key); } catch (e) { /* 무시 */ }
           if (notifPermission() === "granted" && !shown) {
-            try { new Notification(alert.title, { body: alert.body, icon: "assets/logo.png" }); } catch (e) { /* 무시 */ }
+            showSystemNotification(alert.title, alert.body);
             try { sessionStorage.setItem(alert.key, "1"); } catch (e) { /* 무시 */ }
           }
         }
@@ -277,5 +467,5 @@ function useClassAlerts() {
     check();
     const t = setInterval(check, 60000);
     return () => clearInterval(t);
-  }, [classes, settings.classAlert]);
+  }, [classes, settings.classAlert, settings.classAlertMin]);
 }

@@ -801,3 +801,51 @@ input { font-family: inherit; letter-spacing: inherit; }
 .fav-text .facil-badge { font-size: 8.8px; font-weight: 700; line-height: 11.2px; padding: 1.6px 4.8px; overflow: visible; }
 .fav-text .facil-badge.open { color: #147B68; }
 .fav-text .facil-badge.printer { color: #7649BB; }
+
+/* 길찾기 이력 화면의 "최근 길찾기 · 전체 삭제" 줄 */
+.history-head { padding: 4px 4px 10px; }
+
+/* ---- 마이페이지 개편안 (Figma 599:10967): 설정 · 알림함/길찾기 이력 빈 상태 · 확인 창 ---- */
+.settings-page, .layer:has(> .settings-page) { background: #F4F6FA; }
+.set-list { padding: 0 16px 32px; }
+.set-section { font-size: 17px; font-weight: 700; line-height: 25px; color: var(--text); padding: 22px 8px 12px; }
+.set-card { display: block; width: 100%; background: #fff; border-radius: 16px; overflow: hidden; }
+.set-card.set-gap { margin-top: 10px; }
+.set-card .toggle-row { padding: 16px; border: 0; gap: 8px; }
+.set-card .toggle-row .setting-text { gap: 4px; }
+.set-card .toggle-row .setting-text strong { font-size: 16px; line-height: 22px; }
+.set-card .toggle-row .setting-text span { font-size: 13px; line-height: 22px; }
+.set-divider { height: 1px; background: #E5E8EF; margin: 0 16px; }
+.alert-min { display: flex; gap: 7px; padding: 0 16px 16px; }
+.alert-min button { flex: 1; height: 42px; border-radius: 11px; background: #F4F6FA; color: #6B7280; font-size: 14px; font-weight: 500; }
+.alert-min button.on { background: #1E5BD6; color: #fff; font-weight: 700; }
+.menu-row { position: relative; width: 100%; height: 62px; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 16px; text-align: left; background: #fff; }
+.menu-row + .menu-row::before { content: ""; position: absolute; top: 0; left: 16px; right: 16px; height: 1px; background: #E5E8EF; }
+.menu-row-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; line-height: 22px; color: var(--text); }
+.menu-row-value { font-size: 14px; line-height: 21px; color: #6B7280; white-space: nowrap; }
+.menu-row-chev { width: 32px; height: 44px; display: flex; align-items: center; justify-content: center; color: #9CA3AF; }
+.menu-row:disabled { opacity: .6; }
+.reset-btn { margin-top: 10px; height: 56px; font-size: 15px; font-weight: 500; color: #C63439; text-align: center; }
+
+/* 빈 상태 카드 (Figma "공통 / 빈 상태 안내") */
+.empty-page, .layer:has(> .screen .empty-page) { background: #F4F6FA; }
+.empty-page { flex: 1; padding: 140px 24px 24px; }
+.empty-page-in { padding-top: 140px; }
+.my-home:has(.empty-page-in) { background: #F4F6FA; }
+.empty-card { background: #fff; border-radius: 16px; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.empty-card-icon { color: #1E5BD6; display: flex; }
+.empty-card strong { font-size: 18px; font-weight: 700; line-height: 28px; color: var(--text); }
+.empty-card p { font-size: 14px; line-height: 22px; color: #6B7280; }
+.empty-card-btn { width: 220px; height: 48px; border-radius: 12px; background: #EAF1FF; color: #1E5BD6; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+
+/* 가운데 확인 창 (Figma "공통 / 작업 확인창") */
+.sheet-backdrop.confirm { align-items: center; justify-content: center; padding: 0 32px; }
+.confirm-box { width: 100%; max-width: 338px; background: #fff; border-radius: 16px; padding: 24px 16px 16px; display: flex; flex-direction: column; align-items: center; text-align: center; animation: tab-fade .18s ease-out; }
+.confirm-box strong { font-size: 17px; font-weight: 700; line-height: 26px; color: var(--text); }
+.confirm-box p { margin-top: 6px; font-size: 14px; line-height: 22px; color: #6B7280; }
+.confirm-btns { width: 100%; display: flex; gap: 10px; margin-top: 22px; }
+.confirm-btns button { flex: 1; height: 48px; border-radius: 12px; font-size: 15px; font-weight: 500; }
+.confirm-cancel { background: #F4F6FA; color: #6B7280; }
+.confirm-ok { background: #FFF0F0; color: #C63439; }
+.settings-page .header, .screen:has(.empty-page) .header, .my-home:has(.empty-page-in) .header { background: transparent; }
+.phone:has(.layer:not([hidden]) > .settings-page), .phone:has(.layer:not([hidden]) .empty-page), .phone:has(.layer:not([hidden]) .empty-page-in) { background: #F4F6FA; }
