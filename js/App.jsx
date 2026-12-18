@@ -33,9 +33,11 @@ function Shell() {
       <main className="content">
         {/* 탭 화면은 계속 살려두고(스크롤·상태 유지) 위에 다른 화면을 덮음 */}
         {/* 홈(지도)은 항상 살려둬요 → 다른 탭에서 길찾기로 와도 지도를 새로 만들지 않아요 */}
-        <div className="layer" hidden={!!Top || tab !== "home"}><HomeScreen /></div>
-        {tab !== "home" && <div className="layer" hidden={!!Top}><TabScreen /></div>}
-        {Top && <div className="layer" key={stack.length}><Top {...top.props} /></div>}
+        {/* 탭 화면은 나타날 때 살짝 페이드 (.tab-layer, style.css) — key={tab}이라 탭을 바꿀 때마다 새로 시작 */}
+        <div className="layer tab-layer" hidden={!!Top || tab !== "home"}><HomeScreen /></div>
+        {tab !== "home" && <div className="layer tab-layer" key={tab} hidden={!!Top}><TabScreen /></div>}
+        {/* 위에 겹치는 화면(검색·내부도·행사·이력·설정·알림)도 열릴 때 같은 페이드 (.stack-layer) */}
+        {Top && <div className="layer stack-layer" key={stack.length}><Top {...top.props} /></div>}
       </main>
       <TabBar />
       <Toast />

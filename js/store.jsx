@@ -54,7 +54,8 @@ const STORAGE_KEYS = {
   history: "hanyangmap.history.v1",
   settings: "hanyangmap.settings.v1",
   alerts: "hanyangmap.alerts.v1",
-  searches: "hanyangmap.searches.v1",   // 최근 검색어 (검색 화면)
+  searches: "hanyangmap.searches.v1",   // 최근 본 결과 이름 (검색 화면 아래 목록)
+  typed: "hanyangmap.typed.v1",         // 내가 친 검색어 그대로 (검색 화면 위 동그란 버튼)
 };
 
 // 길찾기 이력 기본값 (Figma "마이페이지 · 최근 길찾기" 예시와 같은 순서)
@@ -103,7 +104,13 @@ function AppProvider({ children }) {
   const [history, setHistory] = usePersisted(STORAGE_KEYS.history, DEFAULT_HISTORY);
   const [settings, setSettings] = usePersisted(STORAGE_KEYS.settings, DEFAULT_SETTINGS);
   const [alerts, setAlerts] = usePersisted(STORAGE_KEYS.alerts, []); // 도착한 알림 목록
-  const [searches, setSearches] = usePersisted(STORAGE_KEYS.searches, []); // 최근 검색어 (최신이 앞)
+  const [searches, setSearches] = usePersisted(STORAGE_KEYS.searches, []); // 최근 본 결과 (최신이 앞)
+  const [typed, setTyped] = usePersisted(STORAGE_KEYS.typed, []);          // 친 검색어 그대로 (최신이 앞)
+  function addTyped(text) {
+    const t = text.trim();
+    if (!t) return;
+    setTyped((list) => [t, ...list.filter((x) => x !== t)].slice(0, 6));
+  }
 
   // 최근 검색어: 같은 말은 맨 앞으로 올리고 최대 10개까지
   function addSearch(text) {
@@ -209,6 +216,7 @@ function AppProvider({ children }) {
     setSettings(DEFAULT_SETTINGS);
     setAlerts([]);
     setSearches([]);
+    setTyped([]);
     toast("처음 상태로 되돌렸어요");
   }
 
@@ -217,6 +225,7 @@ function AppProvider({ children }) {
     favs, isFav, toggleFav,
     history, addHistory, removeHistory,
     searches, addSearch, removeSearch, clearSearches,
+    typed, addTyped,
     settings, setSetting,
     alerts, pushAlert, setAlerts,
     tab, stack, nav,

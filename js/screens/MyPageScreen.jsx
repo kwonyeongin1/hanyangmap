@@ -10,6 +10,10 @@ function HistoryRow({ item, onMore }) {
   const go = () => startRoute({ kind: item.kind, id: item.id, roomId: item.roomId });
   return (
     <div className="history-row">
+      {/* 건물 사진 44px (Figma "길찾기 이력 · 건물 사진 영역") */}
+      <button className="history-photo" onClick={go} tabIndex={-1} aria-hidden="true">
+        {t.photo ? <img src={t.photo} alt="" /> : <span className="empty"><IconFavBuilding /></span>}
+      </button>
       <button className="history-text" onClick={go}>
         <strong>{title}</strong>
         <span>{item.note}</span>
@@ -64,38 +68,37 @@ function MyPageScreen() {
   const unread = alerts.filter((a) => !a.read).length;
 
   return (
-    <div className="screen mypage">
-      <Header
-        title="마이페이지"
-        right={
-          <div className="header-icons">
-            <button className="icon-btn" onClick={() => nav.push("alerts")} aria-label="알림">
-              <IconBell />
-              {unread > 0 && <span className="dot-badge" />}
-            </button>
-            <button className="icon-btn" onClick={() => nav.push("settings")} aria-label="설정"><IconGear /></button>
-          </div>
-        }
-      />
+    <div className="screen mypage my-home">
+      {/* Figma "07 · 마이페이지 · 최근 길찾기": 왼쪽 큰 제목 + 오른쪽 종 (톱니바퀴는 예전에 빼기로 해서 안 넣음) */}
+      <div className="fav-head my-head">
+        <h1>마이페이지</h1>
+        <button className="icon-btn" onClick={() => nav.push("alerts")} aria-label="알림">
+          <IconMyBell />
+          {unread > 0 && <span className="dot-badge" />}
+        </button>
+      </div>
       <div className="list-page my-list">
-        <h2 className="my-section">최근 길찾기</h2>
+        <div className="my-section-row">
+          <h2 className="my-section">최근 길찾기</h2>
+          {history.length > 0 && (
+            <button className="my-more" onClick={() => nav.push("history")}>전체 보기 <span>›</span></button>
+          )}
+        </div>
         {recent.length === 0 && <EmptyState>아직 길찾기 기록이 없어요</EmptyState>}
-        {recent.map((h) => <HistoryRow key={h.key} item={h} onMore={del.ask} />)}
-
-        {history.length > 0 && (
-          <button className="link-row" onClick={() => nav.push("history")}>
-            <span>길찾기 이력 전체 보기</span>
-            <IconChevron />
-          </button>
+        {recent.length > 0 && (
+          <div className="my-card history-card">
+            {recent.map((h) => <HistoryRow key={h.key} item={h} onMore={del.ask} />)}
+          </div>
         )}
 
-        <h2 className="my-section">설정</h2>
-        <button className="setting-row" onClick={() => nav.push("settings")}>
+        <h2 className="my-section">알림</h2>
+        <button className="my-card alert-shortcut" onClick={() => nav.push("settings")}>
+          <span className="alert-icon"><IconAlertBell /></span>
           <span className="setting-text">
-            <strong>알림 및 설정</strong>
-            <span>알림 켜기·끄기</span>
+            <strong>알림 설정</strong>
+            <span>수업 시작 · 저장한 행사</span>
           </span>
-          <IconChevron />
+          <span className="alert-chev">›</span>
         </button>
       </div>
       {del.sheet}
@@ -108,11 +111,15 @@ function HistoryScreen() {
   const { history, nav } = useApp();
   const del = useHistoryDelete();
   return (
-    <div className="screen mypage">
+    <div className="screen mypage my-home">
       <Header title="길찾기 이력" onBack={nav.pop} />
       <div className="list-page my-list">
         {history.length === 0 && <EmptyState>아직 길찾기 기록이 없어요</EmptyState>}
-        {history.map((h) => <HistoryRow key={h.key} item={h} onMore={del.ask} />)}
+        {history.length > 0 && (
+          <div className="my-card history-card">
+            {history.map((h) => <HistoryRow key={h.key} item={h} onMore={del.ask} />)}
+          </div>
+        )}
       </div>
       {del.sheet}
     </div>

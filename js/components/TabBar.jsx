@@ -1,9 +1,9 @@
 // 하단 메뉴 (Figma "공통 / 하단 메뉴")
 const TABS = [
-  { id: "home",      label: "홈",        Icon: IconHome },
-  { id: "buildings", label: "건물내부도", Icon: IconBuilding },
-  { id: "favorites", label: "즐겨찾기",   Icon: IconStar },
-  { id: "mypage",    label: "마이페이지", Icon: IconPerson },
+  { id: "home",      label: "홈",        Icon: IconTabHome },
+  { id: "buildings", label: "건물내부도", Icon: IconTabBuilding },
+  { id: "favorites", label: "즐겨찾기",   Icon: IconTabStar },
+  { id: "mypage",    label: "마이페이지", Icon: IconTabPerson },
 ];
 
 // 위에 떠 있는 화면이 어느 탭에 속하는지 (그 탭을 파랗게 표시)

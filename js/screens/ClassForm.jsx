@@ -114,9 +114,10 @@ function ClassForm({ cls, defaultDay, onClose }) {
 // 강의실 선택: 건물/호실 검색해서 고르기
 function RoomPicker({ onPick, onClose }) {
   const [q, setQ] = React.useState("");
-  const { rooms } = DB.search(q);
-  // 건물 이름만 쳐도 그 건물 호실이 나오도록
-  const list = rooms.length ? rooms : q.trim() ? ROOMS.filter((r) => DB.building(r.buildingId).name.includes(q.trim())) : [];
+  const { rooms, buildings } = DB.search(q);
+  // 건물 이름만 쳐도 그 건물 호실이 나오도록 (초성 "ㅇㅎㄱㅇㄱ", 줄임말 "융교"도 같은 검색 규칙)
+  const codes = buildings.map((c) => c.code);
+  const list = rooms.length ? rooms : ROOMS.filter((r) => codes.includes(DB.building(r.buildingId).code));
   return (
     <BottomSheet title="강의실 선택" onClose={onClose} tall>
       <div className="search-input">

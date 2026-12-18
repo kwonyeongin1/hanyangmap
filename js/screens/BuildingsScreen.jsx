@@ -1,5 +1,5 @@
 // 건물내부도 탭: ERICA 전체 건물 목록 (Figma "건물 내부도 보기 · ERICA 전체 목록")
-// 내부도가 있는 건물(솔성관·컨퍼런스홀·디자인교육관·융합교육관)을 누르면 층별 평면도로 이동
+// 목록의 건물(모두 내부도 있음)을 누르면 층별 평면도로 이동
 function openBuilding(app, code, extra = {}) {
   const b = DB.buildingByCode(code);
   if (b) {
@@ -16,36 +16,71 @@ function openBuilding(app, code, extra = {}) {
 
 const campusSub = campusSubText;
 
+// 건물 한 줄 (Figma "1001" · 건물내부도 / 동 번호와 시설)
+// [301동] 제1공학관 [오픈스페이스][프린터기]  ›   — 시설 배지는 그 건물에 데이터가 있을 때만 떠요
+// 시설 배지 [오픈스페이스][프린터기] — 데이터가 있는 건물만 (건물 목록·즐겨찾기 건물 줄에서 같이 써요)
+function FacilBadges({ code }) {
+  const b = DB.buildingByCode(code);
+  const hasOpen = b && DB.openSpaces(b.id).length > 0;
+  const hasPrinter = b && DB.printers(b.id).length > 0;
+  if (!hasOpen && !hasPrinter) return null;
+  return (
+    <span className="bld-facils">
+      {hasOpen && <span className="facil-badge open">오픈스페이스</span>}
+      {hasPrinter && <span className="facil-badge printer">프린터기</span>}
+    </span>
+  );
+}
+
+function BuildingRow({ c, onClick }) {
+  return (
+    <button className="bld-row" onClick={onClick}>
+      <span className="bld-dong">{c.code}{/^\d/.test(c.code) ? "동" : ""}</span>
+      <span className="bld-main">
+        <span className="bld-name">{c.name}</span>
+        <FacilBadges code={c.code} />
+      </span>
+      <span className="bld-chev"><IconRowChevron /></span>
+    </button>
+  );
+}
+
 function BuildingsScreen() {
   const app = useApp();
   const favBuildings = app.favs.buildings.map(DB.campus).filter(Boolean);
 
-  const row = (c) => (
-    <ListRow
-      key={c.code}
-      title={c.name}
-      sub={campusSub(c)}
-      badge={DB.buildingByCode(c.code) ? "내부도" : null}
-      onClick={() => openBuilding(app, c.code)}
-    />
-  );
+  const row = (c) => <BuildingRow key={c.code} c={c} onClick={() => openBuilding(app, c.code)} />;
 
+  // 즐겨찾기한 건물은 건물 사진으로 (즐겨찾기 탭의 건물 줄과 같은 모양)
+  const favRow = (c) => {
+    const b = DB.buildingByCode(c.code);
+    return (
+      <FavRow
+        key={c.code}
+        mark={b ? <img className="fav-mark photo" src={b.photo} alt="" /> : <span className="fav-mark photo empty"><IconFavBuilding /></span>}
+        title={c.name}
+        badges={<FacilBadges code={c.code} />}
+        sub={campusSub(c)}
+        onOpen={() => openBuilding(app, c.code)}
+      />
+    );
+  };
+
+  // Figma "건물 내부도 보기 · ERICA 전체 목록": 회색 배경 + 흰 카드
   return (
-    <div className="screen">
-      <Header title="건물 내부도 보기" />
-      <div className="list-page">
+    <div className="screen bld-page">
+      <div className="fav-head"><h1>건물 내부도 보기</h1></div>
+      <div className="list-page bld-list">
         {favBuildings.length > 0 && (
-          <>
-            <SectionTitle icon={<IconStar size={18} />}>
-              <span className="fav-title">즐겨찾기한 건물</span>
-            </SectionTitle>
-            {favBuildings.map(row)}
-          </>
+          <section className="fav-card bld-fav">
+            <h2 className="fav-card-title"><span className="bld-fav-star"><IconStar size={18} /></span>즐겨찾기한 건물</h2>
+            {favBuildings.map(favRow)}
+          </section>
         )}
         {CAMPUS_GROUPS.map((g) => (
           <React.Fragment key={g.title}>
-            <SectionTitle>{g.title} · {g.items.length}곳</SectionTitle>
-            {g.items.map(row)}
+            <h2 className="bld-group-title">{g.title}<span>{g.items.length}곳</span></h2>
+            <div className="bld-card">{g.items.map(row)}</div>
           </React.Fragment>
         ))}
         <p className="source-note">출처 · 한양대학교 ERICA 캠퍼스 안내도</p>

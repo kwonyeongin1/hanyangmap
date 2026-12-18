@@ -5,6 +5,29 @@ function campusSubText(c) {
   return c.code + (/^\d/.test(c.code) ? "동" : "") + (c.alias ? " · " + c.alias : "");
 }
 
+// ---- 검색 도우미 ----
+// 검색에만 쓰는 줄임말 (화면에는 안 보여요). "1공", "3공"처럼 "제"를 뺀 이름은 원래 이름에 포함돼서 따로 안 넣어도 돼요.
+const SEARCH_NICKNAMES = {
+  "317": ["융교"],
+};
+// 초성: "ㅇㅎㄱㅇㄱ" → 융합교육관
+const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+function toChosung(text) {
+  return text.replace(/[가-힣]/g, (ch) => CHO[Math.floor((ch.charCodeAt(0) - 0xac00) / 588)]);
+}
+const isChosungWord = (w) => /^[ㄱ-ㅎ]+$/.test(w);
+// 글자 하나가 text에 들어 있나
+//  - 초성만 친 단어는 이름의 "앞부분" 초성과 비교 (ㅅㅅㄱ → 솔성관 O, 버스승강장 X)
+function textHit(text, w) {
+  if (isChosungWord(w)) return text.split(/\s+/).some((part) => toChosung(part).startsWith(w));
+  return text.includes(w);
+}
+// 붙여 쓴 검색어 나누기: "융합교육관303" → "융합교육관 303", "솔성관415호" → "솔성관 415호"
+//  (단, "제1공학관"의 "제1"은 이름이라 안 나눠요. "B102" 같은 영어+숫자 번호도 그대로)
+function splitQuery(q) {
+  return q.replace(/([가-힣])(?=\d)/g, (m, ch, i) => (ch === "제" ? ch : ch + " "));
+}
+
 const DB = {
   building(id) {
     return BUILDINGS.find((b) => b.id === id);
@@ -99,7 +122,7 @@ const DB = {
   //  - 숫자 검색어(3, 303, B01, 303호)는 호실 번호 "앞자리"로 맞춤 → "융합교육관 3" = 융합교육관 3층 호실
   //  - "202동"처럼 동 번호만 치면 그 건물
   search(query) {
-    const q = query.trim();
+    const q = splitQuery(query.trim());
     if (!q) return { buildings: [], rooms: [] };
     const words = q.split(/\s+/);
     const isNum = (w) => /^[A-Za-z]?\d[\d-]*(호|동)?$/.test(w);
@@ -110,14 +133,16 @@ const DB = {
       return { buildings: CAMPUS.filter((c) => dongWords.includes(c.code)), rooms: [] };
     }
 
-    const nameHit = (c, w) => c.name.includes(w) || (c.alias && c.alias.includes(w));
+    const nameText = (c) => [c.name, c.alias, ...(SEARCH_NICKNAMES[c.code] || [])].filter(Boolean).join(" ");
+    const nameHit = (c, w) => textHit(nameText(c), w);
     let buildings = textWords.length
       ? CAMPUS.filter((c) => textWords.every((w) => nameHit(c, w)))
       : CAMPUS.filter((c) => numWords.includes(c.code));
 
     const rooms = ROOMS.filter((r) => {
-      const text = `${DB.building(r.buildingId).name} ${r.name}`;
-      return textWords.every((w) => text.includes(w)) && numWords.every((n) => r.number.toUpperCase().startsWith(n));
+      const b = DB.building(r.buildingId);
+      const text = `${b.name} ${(SEARCH_NICKNAMES[b.code] || []).join(" ")} ${r.name}`;
+      return textWords.every((w) => textHit(text, w)) && numWords.every((n) => r.number.toUpperCase().startsWith(n));
     });
 
     // 건물 이름 + 숫자 → 호실만 (Figma "융합교육관 3 · 전체 호실")

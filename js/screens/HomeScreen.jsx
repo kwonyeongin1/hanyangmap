@@ -7,6 +7,8 @@ function todayIndex() {
   return d >= 1 && d <= 5 ? d - 1 : 0;
 }
 
+// 이 확대 단계부터(멀리 볼 때, 축척 250m 이상) 건물 이름표를 숨겨요. 한 번 확대하면(100m) 다시 보여요.
+const LABEL_HIDE_LEVEL = 5;
 const SHEET_PX = { open: 430, route: 330, min: 34 };
 
 // 같은 좌표의 행사끼리 묶기 → [{ key, lat, lng, place, events }]
@@ -29,6 +31,16 @@ function HomeScreen() {
   const mapRef = React.useRef(null);
   const boxRef = React.useRef(null);
   const { map, error } = useKakaoMap(mapRef, MAP_PLACES.campusCenter, 4);
+  // 지도 확대 단계 (카카오: 숫자가 클수록 멀리) → 캠퍼스 전체가 보이는 거리에서는 건물 이름표를 숨겨 핀이 덜 겹치게
+  const [mapLevel, setMapLevel] = React.useState(4);
+  React.useEffect(() => {
+    if (!map) return;
+    const update = () => setMapLevel(map.getLevel());
+    update();
+    kakao.maps.event.addListener(map, "zoom_changed", update);
+    return () => kakao.maps.event.removeListener(map, "zoom_changed", update);
+  }, [map]);
+  const labelsHidden = mapLevel >= LABEL_HIDE_LEVEL;
   const me = useMyLocation();
   const boxH = useBoxHeight(boxRef);
   // 길찾기 중에는 시트를 내용(소요 시간·버튼)만큼만 → 지도에 경로가 크게 보이게
@@ -36,7 +48,8 @@ function HomeScreen() {
   const sheet = useDragSheet({ min: SHEET_PX.min, mid: openPx, full: Math.max(openPx, (boxH || 800) - 8) });
 
   const [page, setPage] = React.useState(0);
-  const [showEvents, setShowEvents] = React.useState(false);
+  const [showBuildings, setShowBuildings] = React.useState(true);   // "건물 보기" 토글
+  const showEvents = page === 1;   // 행사 핀은 시트를 "학교 주요 행사" 슬라이드로 넘겼을 때만
   const [selected, setSelected] = React.useState(null); // { kind: "campus"|"event", id }
   const [groupOpen, setGroupOpen] = React.useState(null); // 목록 카드를 연 행사 위치 key
   const pagerRef = React.useRef(null);
@@ -89,7 +102,6 @@ function HomeScreen() {
     if (!live.current.selected) prevSheet.current = live.current.sheetState;
     setSelected({ kind, id, roomId: roomId || null });
     sheet.setState("mid");
-    if (kind === "event") setShowEvents(true);
     panToAboveSheet(map, t.lat, t.lng, openPx);
   }
 
@@ -106,7 +118,7 @@ function HomeScreen() {
   if (!route) {
   BUILDINGS.filter((b) => b.lat != null).forEach((b) => {   // 좌표 없는 건물은 지도 핀 생략
     const isSel = selected && selected.kind === "campus" && selected.id === b.code;
-    if (showEvents && !isSel) return;   // 행사 보기 중에는 건물 핀을 숨기고 행사 핀만 (고른 건물은 예외)
+    if (!showBuildings && !isSel) return;   // 건물 보기를 끄면 건물 핀 숨김 (고른 건물은 예외)
     pins.push({
       key: `b-${b.code}-${isSel}`,
       lat: b.lat, lng: b.lng, z: isSel ? 5 : 2,
@@ -166,14 +178,11 @@ function HomeScreen() {
     const i = Math.round(el.scrollLeft / el.clientWidth);
     if (i !== page) setPage(i);
   }
-  function toggleEvents() {
-    const next = !showEvents;
-    setShowEvents(next);
-    setSelected(null);
-    setGroupOpen(null);
-    sheet.setState("mid");
-    setTimeout(() => goPage(next ? 1 : 0), 0);
+  function toggleBuildings() {
+    setShowBuildings((v) => !v);
   }
+  // 시간표 슬라이드로 돌아가면 열려 있던 행사 목록 카드도 닫아요
+  React.useEffect(() => { if (page !== 1) setGroupOpen(null); }, [page]);
   function locateMe() {
     if (!map) return;
     const here = me.gps || me;
@@ -181,7 +190,7 @@ function HomeScreen() {
   }
 
   return (
-    <div className="screen home" ref={boxRef}>
+    <div className={"screen home" + (labelsHidden ? " far" : "")} ref={boxRef}>
       <MapView mapRef={mapRef} error={error} />
 
       {route ? (
@@ -195,9 +204,9 @@ function HomeScreen() {
       {route && walk && walk.onPaths && <span className="osm-credit" style={{ bottom: sheetPx + 6 }}>경로 데이터 © OpenStreetMap</span>}
 
       <div className="map-floating" style={{ bottom: sheetPx + 12 }} hidden={!!route || (sheet.state === "full" && !sheet.dragging)}>
-        <button className={"event-toggle" + (showEvents ? " on" : "")} onClick={toggleEvents}>
-          <IconCalendar />
-          <span>행사 보기</span>
+        <button className={"event-toggle" + (showBuildings ? " on" : "")} onClick={toggleBuildings}>
+          <IconBuilding />
+          <span>건물 보기</span>
           <span className="switch"><span /></span>
         </button>
         <button className="locate-btn" onClick={locateMe} aria-label="내 위치">

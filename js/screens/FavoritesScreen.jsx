@@ -1,6 +1,7 @@
 // 즐겨찾기 (Figma "06 · 즐겨찾기 · 건물 / 강의실 / 행사", "편집 및 해제")
 // 회색 배경 위 흰 카드 3개(건물·강의실·행사) + 개수 배지
-// 왼쪽 표시: 건물 = 사진, 강의실 = 남색 호실 표찰(3F / 303), 행사 = 달력(10월 14, 행사별 색 띠)
+// 왼쪽 표시: 건물 = 사진, 강의실 = 회색 표찰(파란 층 배지 3F + 303), 행사 = 회색 날짜(파란 10월 + 14)
+// (Figma "06 · 즐겨찾기" › "1000" 화면: 호실 표찰 C안, 행사 날짜 A안, 개수 배지는 회색)
 
 // 호실 표찰용 층 표시: "3" → "3F", "B1" → "B1", "M3" → "M3"
 function floorTag(floor) {
@@ -12,10 +13,15 @@ function eventDate(ev) {
   return m ? { month: +m[1], day: +m[2] } : null;
 }
 
-function FavCard({ title, count, children }) {
+// 카드 제목 왼쪽 분류 아이콘 (Figma "즐겨찾기 / 분류 아이콘": 건물 파랑, 강의실 초록 책, 행사 보라 달력)
+const FAV_KIND_ICON = { building: IconFavBuilding, room: IconFavBook, event: IconFavCalendar };
+
+function FavCard({ kind, title, count, children }) {
+  const KindIcon = FAV_KIND_ICON[kind];
   return (
-    <section className="fav-card">
+    <section className={"fav-card " + kind}>
       <h2 className="fav-card-title">
+        <span className="fav-kind"><KindIcon /></span>
         {title}
         <span className="fav-count">{count}</span>
       </h2>
@@ -25,22 +31,23 @@ function FavCard({ title, count, children }) {
 }
 
 // 카드 안 한 줄: [표시] 제목/부제 [› 또는 ⊖]
-function FavRow({ mark, title, sub, editing, onOpen, onRemove, removeLabel }) {
+function FavRow({ mark, title, badges, sub, editing, onOpen, onRemove, removeLabel }) {
   return (
     <div className="fav-row">
       <button className="fav-row-main" onClick={onOpen} disabled={editing}>
         {mark}
         <span className="fav-text">
-          <strong>{title}</strong>
+          {badges ? <span className="fav-title-line"><strong>{title}</strong>{badges}</span> : <strong>{title}</strong>}
           <span>{sub}</span>
         </span>
-        {!editing && <span className="fav-chev"><IconChevron size={18} /></span>}
+        {!editing && <span className="fav-chev"><IconRowChevron /></span>}
       </button>
       {editing && (
         <button className="fav-remove" onClick={onRemove} aria-label={removeLabel}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="10" stroke="#EF4444" strokeWidth="1.8" />
-            <path d="M7.5 12h9" stroke="#EF4444" strokeWidth="1.8" strokeLinecap="round" />
+          {/* Figma "즐겨찾기 / 행 해제" 32px */}
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#EF4444" strokeWidth="1.5">
+            <circle cx="16" cy="16" r="10" />
+            <path d="M11 16H21" strokeLinecap="round" />
           </svg>
         </button>
       )}
@@ -77,10 +84,18 @@ function FavoritesScreen() {
       </div>
 
       <div className="fav-list">
-        {empty && <EmptyState>아직 즐겨찾기가 없어요. 건물·강의실·행사에서 ☆를 눌러 추가해 보세요</EmptyState>}
+        {/* Figma "08 · 즐겨찾기 없음" */}
+        {empty && (
+          <div className="fav-empty">
+            <span className="fav-empty-icon"><IconStar size={28} /></span>
+            <strong>아직 저장한 즐겨찾기가 없어요</strong>
+            <p>건물, 강의실, 행사를 저장하면<br />이곳에서 모아 볼 수 있어요.</p>
+            <button className="fav-empty-btn" onClick={() => nav.goTab("buildings")}>건물 찾아보기</button>
+          </div>
+        )}
 
         {buildings.length > 0 && (
-          <FavCard title="건물" count={buildings.length}>
+          <FavCard kind="building" title="건물" count={buildings.length}>
             {buildings.map((c) => {
               const b = DB.buildingByCode(c.code);
               return (
@@ -90,9 +105,10 @@ function FavoritesScreen() {
                   mark={b ? (
                     <img className="fav-mark photo" src={b.photo} alt="" />
                   ) : (
-                    <span className="fav-mark photo empty"><IconBuilding /></span>
+                    <span className="fav-mark photo empty"><IconFavBuilding /></span>
                   )}
                   title={c.name}
+                  badges={<FacilBadges code={c.code} />}
                   sub={campusSub(c)}
                   onOpen={() => openBuilding(app, c.code)}
                   onRemove={() => toggleFav("buildings", c.code)}
@@ -104,7 +120,7 @@ function FavoritesScreen() {
         )}
 
         {rooms.length > 0 && (
-          <FavCard title="강의실" count={rooms.length}>
+          <FavCard kind="room" title="강의실" count={rooms.length}>
             {rooms.map((r) => (
               <FavRow
                 key={r.id}
@@ -126,16 +142,15 @@ function FavoritesScreen() {
         )}
 
         {events.length > 0 && (
-          <FavCard title="행사" count={events.length}>
+          <FavCard kind="event" title="행사" count={events.length}>
             {events.map((ev) => {
               const d = eventDate(ev);
-              const tint = ev.tint || { bar: "#1E5BD6", bg: "#EAF1FF" };
               return (
                 <FavRow
                   key={ev.id}
                   editing={editing}
                   mark={
-                    <span className="fav-mark cal" style={{ background: tint.bg, "--bar": tint.bar }}>
+                    <span className="fav-mark cal">
                       <small>{d ? d.month + "월" : ""}</small>
                       <b>{d ? d.day : "·"}</b>
                     </span>

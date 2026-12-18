@@ -1,8 +1,10 @@
 // 검색 (Figma "02 · 검색": 입력 전 / 전체 호실 / 강의실 결과 / 건물 결과)
-// 입력 전: 검색 예시 버튼 + 최근 검색어 (결과를 눌렀거나 검색 버튼을 누른 검색어만 저장)
+// 입력 전: 위 동그란 버튼 = 내가 친 검색어 그대로(없으면 예시), 아래 목록 = 검색 결과에서 골라 본 곳
 const SEARCH_EXAMPLES = ["융합교육관 303", "솔성관", "컨퍼런스홀 1", "PC실"];
 
 function SearchScreen() {
+  // "전체 삭제"는 바로 지우지 않고 아래에서 올라오는 선택지로 한 번 더 물어봐요 (ActionSheet는 MyPageScreen.jsx)
+  const [askClear, setAskClear] = React.useState(false);
   const app = useApp();
   const [q, setQ] = React.useState("");
   const { buildings, rooms } = DB.search(q);
@@ -11,7 +13,8 @@ function SearchScreen() {
   // 검색 결과 → 홈 지도에서 그 건물 선택(사진·도보 시간·길 찾기/내부도 보기) → 거기서 건물 내부도
   // label: 최근 검색에 남길 이름 — 입력 중이던 글자(예: "융합교") 대신 고른 결과의 전체 이름
   function openRoute(code, roomId, label) {
-    app.addSearch(label || q);
+    app.addTyped(q);              // 위 버튼: 친 글자 그대로
+    app.addSearch(label || q);    // 아래 목록: 고른 결과 이름
     if (!DB.coordsOf(code)) {
       // 지도 위치는 없지만 내부도가 있으면 바로 내부도로
       const b = DB.buildingByCode(code);
@@ -32,7 +35,7 @@ function SearchScreen() {
             autoFocus
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && has && (buildings.length || rooms.length)) { app.addSearch(q); e.target.blur(); } }}
+            onKeyDown={(e) => { if (e.key === "Enter" && has) { app.addTyped(q); e.target.blur(); } }}
             placeholder="건물, 강의실 검색"
             enterKeyHint="search"
           />
@@ -46,7 +49,10 @@ function SearchScreen() {
         {!has && (
           <div className="search-empty">
             <div className="chips wrap">
-              {SEARCH_EXAMPLES.map((ex) => (
+              {/* 내가 친 검색어가 앞에 붙고, 예시는 하나씩 밀려나 사라져요 (예시 4칸 → 친 검색어가 4개 넘으면 최대 6개) */}
+              {[...app.typed, ...SEARCH_EXAMPLES.filter((ex) => !app.typed.includes(ex))]
+                .slice(0, Math.max(SEARCH_EXAMPLES.length, app.typed.length))
+                .map((ex) => (
                 <button key={ex} className="chip" onClick={() => setQ(ex)}>{ex}</button>
               ))}
             </div>
@@ -56,8 +62,8 @@ function SearchScreen() {
         {!has && app.searches.length > 0 && (
           <div className="recent-search">
             <div className="recent-head">
-              <strong>최근 검색</strong>
-              <button className="text-btn" onClick={app.clearSearches}>전체 삭제</button>
+              <strong>최근 본 장소</strong>
+              <button className="text-btn" onClick={() => setAskClear(true)}>전체 삭제</button>
             </div>
             {app.searches.map((s) => (
               <div key={s} className="recent-row">
@@ -99,6 +105,12 @@ function SearchScreen() {
           </>
         )}
       </div>
+      {askClear && (
+        <ActionSheet
+          onClose={() => setAskClear(false)}
+          actions={[{ label: "최근 본 장소 전체 삭제", danger: true, onClick: () => { app.clearSearches(); app.toast("최근 본 장소를 지웠어요"); } }]}
+        />
+      )}
     </div>
   );
 }
