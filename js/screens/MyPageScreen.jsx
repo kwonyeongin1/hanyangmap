@@ -1,12 +1,14 @@
 // 마이페이지 · 길찾기 이력 · 설정 · 알림 (Figma "07 · 마이페이지 및 설정")
 
-// 길찾기 이력 한 줄: 장소 / 수업 · [⋯ 삭제] · [› 다시 길찾기]
+// 길찾기 이력 한 줄: 장소 / 강의실 이름 · [⋯ 삭제] · [› 다시 길찾기]
 function HistoryRow({ item, onMore }) {
   const { startRoute } = useApp();
   const room = item.roomId && DB.room(item.roomId);
   const t = DB.target(item.kind, item.id);
   if (!t) return null;
   const title = room ? DB.roomLabel(room) : t.name;
+  // 아래 작은 글씨: 호실이면 강의실 이름(예: 소극장), 아니면 저장된 설명(103동, 행사 날짜 등) — 시간표 과목명은 안 써요
+  const sub = room ? room.name : item.note;
   const go = () => startRoute({ kind: item.kind, id: item.id, roomId: item.roomId });
   return (
     <div className="history-row">
@@ -16,7 +18,7 @@ function HistoryRow({ item, onMore }) {
       </button>
       <button className="history-text" onClick={go}>
         <strong>{title}</strong>
-        <span>{item.note}</span>
+        <span>{sub}</span>
       </button>
       <button className="icon-btn more" onClick={() => onMore(item)} aria-label={`${title} 더보기`}>⋯</button>
       <button className="icon-btn chev" onClick={go} aria-label={`${title} 길찾기`}><IconChevron /></button>
@@ -194,7 +196,7 @@ function testAlertContent(classes) {
 }
 
 // 가운데 확인 창 (Figma "공통 / 작업 확인창"): 제목, 설명, [취소][확인]
-function ConfirmDialog({ title, desc, confirmLabel, onConfirm, onClose }) {
+function ConfirmDialog({ title, desc, confirmLabel, onConfirm, onClose, cancelLabel = "취소", onCancel, primary }) {
   useBackHandler(true, onClose);
   const host = document.querySelector(".phone") || document.body;
   return ReactDOM.createPortal(
@@ -203,8 +205,8 @@ function ConfirmDialog({ title, desc, confirmLabel, onConfirm, onClose }) {
         <strong>{title}</strong>
         <p>{desc}</p>
         <div className="confirm-btns">
-          <button className="confirm-cancel" onClick={onClose}>취소</button>
-          <button className="confirm-ok" onClick={() => { onConfirm(); onClose(); }}>{confirmLabel}</button>
+          <button className="confirm-cancel" onClick={() => { if (onCancel) onCancel(); onClose(); }}>{cancelLabel}</button>
+          <button className={"confirm-ok" + (primary ? " primary" : "")} onClick={() => { onConfirm(); onClose(); }}>{confirmLabel}</button>
         </div>
       </div>
     </div>,
@@ -293,28 +295,42 @@ function SettingsScreen() {
     // 알림을 켤 때 아직 권한을 안 물어봤으면 물어보기
     if (value) askNotif();
   }
-  // 권한 줄을 누를 때마다 다시 요청해요.
-  // 브라우저가 물어볼 수 있는 상태면 권한 창이 다시 뜨고,
-  // 이미 "차단"한 경우엔 브라우저가 창을 막아서 휴대폰 설정에서 허용하는 방법을 안내해요.
-  async function tapNotifPerm() {
+  // 권한 줄을 누르면 "허용 / 허용 안 함"을 고르는 창이 떠요.
+  //  - 허용: 앱에서 다시 쓰고, 브라우저가 아직 안 물어봤으면 브라우저 권한 창도 바로 떠요
+  //          (이미 브라우저에서 "차단"했으면 브라우저가 창을 막아서 휴대폰 설정 안내를 보여줘요)
+  //  - 허용 안 함: 앱에서 그 기능을 꺼요 (웹은 브라우저 권한 자체를 끌 수는 없어서 앱이 안 쓰게 해요)
+  const [askPerm, setAskPerm] = React.useState(null); // "notif" | "geo"
+  const notifOn = settings.notifAllowed !== false;
+  const geoOn = settings.geoAllowed !== false;
+
+  async function allowNotif() {
+    setSetting("notifAllowed", true);
     if (perm === "unsupported") return toast(phoneKind() === "ios" ? "아이폰은 홈 화면에 추가한 하냥맵에서만 알림을 받을 수 있어요" : "https 주소에서만 알림을 받을 수 있어요");
     let p = perm;
     try { p = await Notification.requestPermission(); } catch (e) { /* 무시 */ }
     setPerm(p);
-    if (p === "granted") toast("알림이 허용되어 있어요");
+    if (p === "granted") toast("알림을 허용했어요");
     else if (p === "denied") toast(permGuide("알림"));
-    else toast("알림을 받으려면 권한 창에서 허용을 눌러 주세요");
   }
-  function tapGeoPerm() {
+  function denyNotif() {
+    setSetting("notifAllowed", false);
+    toast("알림을 껐어요. 휴대폰 알림을 보내지 않아요");
+  }
+  function allowGeo() {
+    setSetting("geoAllowed", true);
     if (geo === "unsupported") return toast("이 브라우저는 위치를 지원하지 않아요");
     navigator.geolocation.getCurrentPosition(
-      () => { setGeo("granted"); toast("위치 권한이 허용되어 있어요"); },
+      () => { setGeo("granted"); toast("위치를 허용했어요"); },
       (e) => {
         if (e.code === 1) { setGeo("denied"); toast(permGuide("위치")); }
         else toast("위치를 아직 못 찾았어요. 잠시 뒤에 다시 눌러 주세요");
       },
       { timeout: 10000 }
     );
+  }
+  function denyGeo() {
+    setSetting("geoAllowed", false);
+    toast("위치를 껐어요. 길찾기는 정문에서 출발해요");
   }
   // 휴대폰 설정에서 권한을 바꾸고 돌아오면 상태 다시 읽기
   React.useEffect(() => {
@@ -333,7 +349,7 @@ function SettingsScreen() {
     toast(p === "granted" ? "5초 뒤에 테스트 알림이 와요" : "5초 뒤에 알림 목록에 테스트 알림이 와요");
     setTimeout(async () => {
       pushAlert({ key: "test-" + Date.now(), title: a.title, body: a.body + " (테스트)" });
-      await showSystemNotification(a.title, a.body);
+      if (settings.notifAllowed !== false) await showSystemNotification(a.title, a.body);
       setTesting(false);
     }, 5000);
   }
@@ -347,7 +363,6 @@ function SettingsScreen() {
           <div className="toggle-row">
             <span className="setting-text">
               <strong>수업 시작 알림</strong>
-              <span>수업 시작 전에 알려드려요.</span>
             </span>
             <Toggle label="수업 시작 알림" on={settings.classAlert} onChange={(v) => change("classAlert", v)} />
           </div>
@@ -364,7 +379,6 @@ function SettingsScreen() {
           <div className="toggle-row">
             <span className="setting-text">
               <strong>저장한 행사 알림</strong>
-              <span>즐겨찾기한 행사의 소식을 받아요.</span>
             </span>
             <Toggle label="저장한 행사 알림" on={settings.eventAlert} onChange={(v) => change("eventAlert", v)} />
           </div>
@@ -375,8 +389,8 @@ function SettingsScreen() {
 
         <h2 className="set-section">기록 및 권한</h2>
         <div className="set-card">
-          <MenuRow title="알림 권한" value={NOTIF_LABEL[perm]} onClick={tapNotifPerm} />
-          <MenuRow title="위치 권한" value={GEO_LABEL[geo]} onClick={tapGeoPerm} />
+          <MenuRow title="알림 권한" value={notifOn ? NOTIF_LABEL[perm] : "허용 안 함"} onClick={() => setAskPerm("notif")} />
+          <MenuRow title="위치 권한" value={geoOn ? GEO_LABEL[geo] : "허용 안 함"} onClick={() => setAskPerm("geo")} />
         </div>
 
         <h2 className="set-section">데이터 관리</h2>
@@ -385,6 +399,20 @@ function SettingsScreen() {
         </div>
         <button className="set-card reset-btn" onClick={() => setAskReset(true)}>초기화</button>
       </div>
+      {askPerm && (
+        <ConfirmDialog
+          title={askPerm === "notif" ? "알림을 허용할까요?" : "위치를 허용할까요?"}
+          desc={askPerm === "notif"
+            ? <>수업 시작과 저장한 행사 소식을<br />휴대폰 알림으로 보내 드려요.</>
+            : <>지도에 내 위치를 표시하고<br />내 위치에서 길찾기를 시작해요.</>}
+          cancelLabel="허용 안 함"
+          confirmLabel="허용"
+          primary
+          onCancel={askPerm === "notif" ? denyNotif : denyGeo}
+          onConfirm={askPerm === "notif" ? allowNotif : allowGeo}
+          onClose={() => setAskPerm(null)}
+        />
+      )}
       {askReset && (
         <ConfirmDialog
           title="초기화할까요?"
@@ -458,7 +486,7 @@ function useClassAlerts() {
           pushAlert(alert);
           let shown = false;
           try { shown = !!sessionStorage.getItem(alert.key); } catch (e) { /* 무시 */ }
-          if (notifPermission() === "granted" && !shown) {
+          if (notifPermission() === "granted" && settings.notifAllowed !== false && !shown) {
             showSystemNotification(alert.title, alert.body);
             try { sessionStorage.setItem(alert.key, "1"); } catch (e) { /* 무시 */ }
           }
@@ -468,5 +496,5 @@ function useClassAlerts() {
     check();
     const t = setInterval(check, 60000);
     return () => clearInterval(t);
-  }, [classes, settings.classAlert, settings.classAlertMin]);
+  }, [classes, settings.classAlert, settings.classAlertMin, settings.notifAllowed]);
 }

@@ -68,7 +68,7 @@ const DEFAULT_HISTORY = [
   { kind: "campus", id: "110", roomId: "design-206-1", note: "디자인공학드로잉&3D실습2" },
 ].map((h, i) => ({ ...h, key: `${h.kind}-${h.id}-${h.roomId || ""}`, at: 1 - i }));
 
-const DEFAULT_SETTINGS = { classAlert: true, eventAlert: true, classAlertMin: 10 };
+const DEFAULT_SETTINGS = { classAlert: true, eventAlert: true, classAlertMin: 10, notifAllowed: true, geoAllowed: true };
 
 const DEFAULT_FAVS = {
   buildings: ["202", "317"],          // 동 번호
@@ -159,7 +159,7 @@ function AppProvider({ children }) {
     const room = roomId && DB.room(roomId);
     addHistory({   // 마이페이지 "최근 길찾기"
       kind, id, roomId: roomId || null,
-      note: classTitle ? classTitle.split(" · ")[0] : kind === "event" ? DB.event(id).when : room ? room.name : t.sub,
+      note: kind === "event" ? DB.event(id).when : room ? room.name : t.sub, // 시간표 과목명 말고 장소 정보
     });
     setRoute({ kind, id, roomId: roomId || null, classTitle: classTitle || null, at: Date.now(), back: { tab, stack } });
     setTab("home");

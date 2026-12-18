@@ -116,7 +116,10 @@ function fitPoints(map, points, sheetPx) {
 // - gps = 실제 GPS 위치 (지도 빨간 점·내 위치 버튼은 멀리 있어도 이 위치를 보여줘요)
 function useMyLocation() {
   const [gps, setGps] = React.useState(null);
+  const { settings } = useApp();
+  const allowed = settings.geoAllowed !== false; // 설정에서 "위치 허용 안 함"이면 위치를 안 받아요
   React.useEffect(() => {
+    if (!allowed) { setGps(null); return; }
     if (!navigator.geolocation) return;
     const id = navigator.geolocation.watchPosition(
       (pos) => {
@@ -128,7 +131,7 @@ function useMyLocation() {
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
     );
     return () => navigator.geolocation.clearWatch(id);
-  }, []);
+  }, [allowed]);
   if (gps && distanceM(gps, MAP_PLACES.campusCenter) < 3000) return { ...gps, source: "gps", gps };
   return { ...MAP_PLACES.mainGate, source: "default", gps };
 }
