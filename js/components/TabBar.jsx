@@ -14,6 +14,8 @@ const SCREEN_TAB = {
   history: "mypage",
   settings: "mypage",
   alerts: "mypage",
+  contact: "mypage",
+  appinfo: "mypage",
 };
 
 function TabBar() {

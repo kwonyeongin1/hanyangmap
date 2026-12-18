@@ -13,6 +13,8 @@ const STACK_SCREENS = {
   history: HistoryScreen,
   settings: SettingsScreen,
   alerts: AlertsScreen,
+  contact: ContactScreen,
+  appinfo: AppInfoScreen,
 };
 
 function Shell() {

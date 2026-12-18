@@ -94,14 +94,11 @@ function MyPageScreen() {
         )}
 
         <h2 className="my-section">설정</h2>
-        <button className="my-card alert-shortcut" onClick={() => nav.push("settings")}>
-          <span className="alert-icon"><IconGear size={26} /></span>
-          <span className="setting-text">
-            <strong>앱 설정</strong>
-            <span>알림 · 권한 · 데이터 관리</span>
-          </span>
-          <span className="alert-chev">›</span>
-        </button>
+        <div className="my-card my-menu">
+          <MenuRow title="설정" onClick={() => nav.push("settings")} />
+          <MenuRow title="문의하기" onClick={() => nav.push("contact")} />
+          <MenuRow title="앱 정보" value={`버전 ${APP_VERSION}`} onClick={() => nav.push("appinfo")} />
+        </div>
       </div>
       {del.sheet}
     </div>
@@ -172,7 +169,7 @@ function notifPermission() {
 // 서비스 워커(sw.js)가 있으면 그걸로 (안드로이드 크롬은 이 방법만 돼요), 없으면 new Notification()
 async function showSystemNotification(title, body) {
   if (notifPermission() !== "granted") return false;
-  const opts = { body, icon: "assets/logo.png", badge: "assets/logo.png" };
+  const opts = { body, icon: "assets/icon/app-icon.png", badge: "assets/icon/app-icon.png" };
   try {
     if ("serviceWorker" in navigator) {
       const reg = await navigator.serviceWorker.getRegistration();
@@ -497,4 +494,140 @@ function useClassAlerts() {
     const t = setInterval(check, 60000);
     return () => clearInterval(t);
   }, [classes, settings.classAlert, settings.classAlertMin, settings.notifAllowed]);
+}
+
+// ---- 문의하기 · 앱 정보 ----
+const APP_VERSION = "1.0.0";
+const APP_UPDATED = "2026.12.18";
+const REPO_URL = "https://github.com/kwonyeongin1/hanyangmap";
+
+// 문의하기: 제목 · 내용 · 파일 첨부 → 문의접수 누르면 GitHub 이슈 작성 창이 열려요 (제목·내용 미리 채움)
+//  - 주소창으로는 파일을 넘길 수 없어서, 첨부한 사진은 열린 창에 직접 끌어다 놓아야 해요
+// 글자는 카카오 고객센터 문의 화면 문구를 따라 썼어요
+const CONTACT_MAX_FILES = 5;    // 첨부파일 최대 5개
+const CONTACT_MAX_TOTAL_MB = 30; // 합쳐서 30MB까지
+const CONTACT_TITLE_LEN = 20;   // 제목 20자 이내
+const CONTACT_MAX_LEN = 300;    // 문의 내용 최대 글자 수
+const CONTACT_PREFIX = "- 문의내용 : ";
+
+function ContactScreen() {
+  const { nav, toast } = useApp();
+  const [title, setTitle] = React.useState("");
+  const [text, setText] = React.useState(CONTACT_PREFIX);
+  const [files, setFiles] = React.useState([]); // [{ file, url }]
+  const fileRef = React.useRef(null);
+  const body0 = text.replace(CONTACT_PREFIX, "").trim(); // 미리 적힌 "- 문의내용 :" 빼고 실제 내용
+  const ok = title.trim().length > 0 && body0.length > 0;
+  const totalMB = files.reduce((n, f) => n + f.file.size, 0) / 1024 / 1024;
+  const mbLabel = totalMB === 0 ? "0MB" : totalMB < 0.1 ? "0.1MB" : `${totalMB.toFixed(1)}MB`;
+
+  // 화면을 나가면 미리보기 주소 정리
+  React.useEffect(() => () => files.forEach((f) => URL.revokeObjectURL(f.url)), []);
+
+  function addFiles(list) {
+    const picked = Array.from(list || []);
+    const room = CONTACT_MAX_FILES - files.length;
+    if (picked.length > room) toast(`첨부파일은 최대 ${CONTACT_MAX_FILES}개까지 등록 가능합니다.`);
+    let used = files.reduce((n, f) => n + f.file.size, 0);
+    const okFiles = picked.slice(0, Math.max(room, 0)).filter((f) => {
+      if (used + f.size > CONTACT_MAX_TOTAL_MB * 1024 * 1024) { toast(`첨부파일은 ${CONTACT_MAX_TOTAL_MB}MB까지 등록 가능합니다.`); return false; }
+      used += f.size;
+      return true;
+    });
+    setFiles((old) => [...old, ...okFiles.map((f) => ({ file: f, url: URL.createObjectURL(f) }))]);
+    if (fileRef.current) fileRef.current.value = "";
+  }
+  function removeFile(i) {
+    setFiles((old) => { URL.revokeObjectURL(old[i].url); return old.filter((_, j) => j !== i); });
+  }
+
+  function send() {
+    if (!title.trim()) return toast("제목을 입력해 주세요.");
+    if (!body0) return toast("문의내용을 입력해 주세요.");
+    const names = files.map((f) => f.file.name).join(", ");
+    const body = `${text.trim()}\n\n---\n${files.length ? `첨부파일: ${names} (이 아래에 끌어다 놓아 주세요)\n` : ""}앱 버전: ${APP_VERSION}\n기기: ${navigator.userAgent}`;
+    const url = `${REPO_URL}/issues/new?title=${encodeURIComponent(title.trim())}&body=${encodeURIComponent(body)}`;
+    window.open(url, "_blank", "noopener");
+    toast(files.length ? "문의 창을 열었어요. 첨부파일을 그 창에 끌어다 놓고 제출해 주세요" : "문의 창을 열었어요. 거기서 제출하면 접수돼요");
+  }
+
+  return (
+    <div className="screen mypage settings-page">
+      <Header title="문의하기" onBack={nav.pop} />
+      <div className="list-page set-list contact-page">
+        <h2 className="set-section contact-label">문의 제목 <em>*</em></h2>
+        <div className="set-card contact-title">
+          <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, CONTACT_TITLE_LEN))} placeholder={`제목을 입력해 주세요.(${CONTACT_TITLE_LEN}자 이내)`} />
+          <span className="contact-count-in">{title.length} / {CONTACT_TITLE_LEN}</span>
+        </div>
+
+        <h2 className="set-section contact-label">문의 내용 <em>*</em></h2>
+        <div className="set-card contact-box">
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value.slice(0, CONTACT_MAX_LEN))}
+            rows={11}
+          />
+          <span className="contact-count">{text.length} / {CONTACT_MAX_LEN}</span>
+        </div>
+
+        <h2 className="set-section contact-label">파일 첨부</h2>
+        {/* 파일 첨부: 얇은 한 줄 버튼 (카카오 문의 화면 느낌) + 아래 작은 미리보기 */}
+        <button
+          className="contact-attach"
+          onClick={() => (files.length < CONTACT_MAX_FILES ? fileRef.current && fileRef.current.click() : toast(`첨부파일은 최대 ${CONTACT_MAX_FILES}개까지 등록 가능합니다.`))}
+        >
+          <span>+ 파일 첨부</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3L18 10a3 3 0 0 0-6-6l-6.5 6.5a4.5 4.5 0 0 0 9 9L21 13" />
+          </svg>
+        </button>
+        <div className="contact-files">
+          {files.map((f, i) => (
+            <div className="contact-thumb" key={f.url}>
+              {f.file.type.startsWith("image/")
+                ? <img src={f.url} alt={f.file.name} />
+                : <span className="contact-ext">{(f.file.name.split(".").pop() || "파일").slice(0, 4).toUpperCase()}</span>}
+              <button onClick={() => removeFile(i)} aria-label={`${f.file.name} 빼기`}>×</button>
+            </div>
+          ))}
+          <input ref={fileRef} type="file" multiple hidden onChange={(e) => addFiles(e.target.files)} />
+        </div>
+
+        <p className="contact-note contact-file-note">
+          <span>첨부파일은 최대 {CONTACT_MAX_FILES}개, {CONTACT_MAX_TOTAL_MB}MB까지 등록 가능합니다.</span>
+          <span><b>{mbLabel}</b> / {CONTACT_MAX_TOTAL_MB}MB</span>
+        </p>
+        <button className="contact-send" disabled={!ok} onClick={send}>문의접수</button>
+      </div>
+    </div>
+  );
+}
+
+// 앱 정보: 로고 · 버전 · 팀 · 오픈소스 라이선스
+function AppInfoScreen() {
+  const { nav } = useApp();
+  const open = (url) => window.open(url, "_blank", "noopener");
+  return (
+    <div className="screen mypage settings-page">
+      <Header title="앱 정보" onBack={nav.pop} />
+      <div className="list-page set-list">
+        <div className="appinfo-head">
+          <img src="assets/icon/app-icon.png" alt="" />
+          <strong>하냥맵</strong>
+          <span>한양대 ERICA 캠퍼스 길찾기</span>
+          <span className="appinfo-ver">버전 {APP_VERSION} · {APP_UPDATED} 업데이트</span>
+          <span className="appinfo-team">team.빠나나</span>
+        </div>
+
+        <h2 className="set-section small">오픈소스 라이선스</h2>
+        <div className="set-card">
+          <MenuRow title="지도" value="카카오맵" onClick={() => open("https://map.kakao.com")} />
+          <MenuRow title="도보 경로" value="OpenStreetMap" onClick={() => open("https://www.openstreetmap.org/copyright")} />
+          <MenuRow title="아이콘" value="Tabler Icons" onClick={() => open("https://tabler.io/icons")} />
+        </div>
+        <p className="contact-note">도보 경로 © OpenStreetMap contributors (ODbL)</p>
+      </div>
+    </div>
+  );
 }
