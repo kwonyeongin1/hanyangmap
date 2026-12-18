@@ -592,13 +592,13 @@ input { font-family: inherit; letter-spacing: inherit; }
 /* 강의실: 회색 표찰 + 파란 층 배지 (Figma "즐겨찾기 / C안 / 호실 표찰") */
 .fav-mark.room { border-radius: 10px; background: #F4F6FA; display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
 .fav-mark.room small { width: 28px; height: 13px; border-radius: 7px; background: #E1EBFF; font-size: 9.5px; font-weight: 700; line-height: 13px; color: #1E5BD6; text-align: center; }
-.fav-mark.room b { font-size: 16px; font-weight: 700; line-height: 23px; color: #111827; margin-top: 1px; letter-spacing: -0.02em; white-space: nowrap; }
+.fav-mark.room b { font-size: 13.6px; font-weight: 700; line-height: 23px; color: #374151; margin-top: 1px; letter-spacing: -0.02em; white-space: nowrap; }
 /* 행사: 회색 날짜 (Figma "즐겨찾기 / A안 / 행사 날짜") */
 /* 행사 달력 칸: 위에 행사 핀 색 선(--ev) + "10월" + 큰 날짜 */
 .fav-mark.cal { border-radius: 10px; background: #F4F6FA; display: flex; flex-direction: column; align-items: center; padding-top: 7px; }
 .fav-mark.cal::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--ev, #1E5BD6); }
 .fav-mark.cal small { font-size: 10px; font-weight: 500; line-height: 13px; color: #374151; }
-.fav-mark.cal b { font-size: 17px; font-weight: 700; line-height: 21px; color: #111827; margin-top: 1px; }
+.fav-mark.cal b { font-size: 14.5px; font-weight: 700; line-height: 21px; color: #374151; margin-top: -2px; }
 
 /* ---------- 마이페이지 · 설정 · 알림 (Figma "07") ---------- */
 .mypage .header { grid-template-columns: 88px 1fr 88px; }
