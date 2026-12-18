@@ -10,7 +10,10 @@ function EventList({ onPick }) {
       </div>
       {EVENTS.map((ev) => (
         <button key={ev.id} className="event-row" onClick={() => (onPick ? onPick(ev.id) : nav.push("event", { eventId: ev.id }))}>
-          <span className="row-icon"><IconPin /></span>
+          {/* 지도에 있는 행사 핀과 같은 모양 (행사 종류 색 + 흰 달력), 칸 배경은 같은 색을 연하게(18%) */}
+          <span className="row-icon ev-row-pin" style={{ background: eventColor(ev) + "2E" }}>
+            <span className="ev-drop" style={{ background: eventColor(ev) }} dangerouslySetInnerHTML={{ __html: PIN_SVG.calendar }} />
+          </span>
           <span className="row-text">
             <span className="row-title">{ev.title}</span>
             <span className="row-sub">{ev.when}</span>

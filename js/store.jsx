@@ -109,7 +109,7 @@ function AppProvider({ children }) {
   function addTyped(text) {
     const t = text.trim();
     if (!t) return;
-    setTyped((list) => [t, ...list.filter((x) => x !== t)].slice(0, 6));
+    setTyped((list) => [t, ...list.filter((x) => x !== t)].slice(0, 8)); // 최대 8개
   }
 
   // 최근 검색어: 같은 말은 맨 앞으로 올리고 최대 10개까지

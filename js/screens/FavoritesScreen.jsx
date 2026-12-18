@@ -150,7 +150,8 @@ function FavoritesScreen() {
                   key={ev.id}
                   editing={editing}
                   mark={
-                    <span className="fav-mark cal">
+                    // 달력 칸: 위쪽 선 색 = 지도 행사 핀 색
+                    <span className="fav-mark cal" style={{ "--ev": eventColor(ev) }}>
                       <small>{d ? d.month + "월" : ""}</small>
                       <b>{d ? d.day : "·"}</b>
                     </span>

@@ -2,10 +2,35 @@
 // 입력 전: 위 동그란 버튼 = 내가 친 검색어 그대로(없으면 예시), 아래 목록 = 검색 결과에서 골라 본 곳
 const SEARCH_EXAMPLES = ["융합교육관 303", "솔성관", "컨퍼런스홀 1", "PC실"];
 
+// 가로로 넘기는 줄: 휴대폰은 손가락으로 밀면 되고, PC는 마우스로 잡아끌어도 넘어가게 해요.
+// 끌다가 손을 뗄 때는 칩이 눌리지 않게 막아요.
+function useDragScroll() {
+  const drag = React.useRef(null);
+  return {
+    onPointerDown(e) {
+      if (e.pointerType !== "mouse") return; // 터치는 브라우저 기본 스크롤 그대로
+      drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft, moved: false };
+    },
+    onPointerMove(e) {
+      const d = drag.current;
+      if (!d) return;
+      const dx = e.clientX - d.x;
+      if (Math.abs(dx) > 4) d.moved = true;
+      e.currentTarget.scrollLeft = d.left - dx;
+    },
+    onPointerUp() { setTimeout(() => { drag.current = null; }, 0); },
+    onPointerLeave() { drag.current = null; },
+    onClickCapture(e) {
+      if (drag.current && drag.current.moved) { e.stopPropagation(); e.preventDefault(); }
+    },
+  };
+}
+
 function SearchScreen() {
   // "전체 삭제"는 바로 지우지 않고 아래에서 올라오는 선택지로 한 번 더 물어봐요 (ActionSheet는 MyPageScreen.jsx)
   const [askClear, setAskClear] = React.useState(false);
   const app = useApp();
+  const chipDrag = useDragScroll();
   const [q, setQ] = React.useState("");
   const { buildings, rooms } = DB.search(q);
   const has = q.trim().length > 0;
@@ -48,8 +73,8 @@ function SearchScreen() {
       <div className="list-page">
         {!has && (
           <div className="search-empty">
-            <div className="chips wrap">
-              {/* 내가 친 검색어가 앞에 붙고, 예시는 하나씩 밀려나 사라져요 (예시 4칸 → 친 검색어가 4개 넘으면 최대 6개) */}
+            <div className="chips one-line" {...chipDrag}>
+              {/* 내가 친 검색어가 앞에 붙고, 예시는 하나씩 밀려나 사라져요 (예시 4칸 → 친 검색어가 4개 넘으면 최대 8개) */}
               {[...app.typed, ...SEARCH_EXAMPLES.filter((ex) => !app.typed.includes(ex))]
                 .slice(0, Math.max(SEARCH_EXAMPLES.length, app.typed.length))
                 .map((ex) => (

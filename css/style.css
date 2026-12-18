@@ -531,7 +531,7 @@ input { font-family: inherit; letter-spacing: inherit; }
 .event-meta div { display: flex; gap: 12px; font-size: 14px; }
 .event-meta dt { width: 32px; flex-shrink: 0; color: var(--text-sub); }
 .event-meta dd { color: var(--text); font-weight: 500; }
-.event-summary { margin-top: 14px; font-size: 15px; line-height: 1.7; color: var(--text-gray); }
+.event-summary { margin-top: 14px; font-size: 15px; line-height: 1.7; color: var(--text-gray); white-space: pre-line; word-break: keep-all; overflow-wrap: anywhere; }
 .bottom-cta { padding: 12px 16px; border-top: 1px solid var(--border); flex-shrink: 0; }
 
 /* ---------- 마이페이지 ---------- */
@@ -594,9 +594,11 @@ input { font-family: inherit; letter-spacing: inherit; }
 .fav-mark.room small { width: 28px; height: 13px; border-radius: 7px; background: #E1EBFF; font-size: 9.5px; font-weight: 700; line-height: 13px; color: #1E5BD6; text-align: center; }
 .fav-mark.room b { font-size: 16px; font-weight: 700; line-height: 23px; color: #111827; margin-top: 1px; letter-spacing: -0.02em; white-space: nowrap; }
 /* 행사: 회색 날짜 (Figma "즐겨찾기 / A안 / 행사 날짜") */
-.fav-mark.cal { border-radius: 10px; background: #F4F6FA; display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
-.fav-mark.cal small { font-size: 10px; font-weight: 700; line-height: 13px; color: #1E5BD6; }
-.fav-mark.cal b { font-size: 17px; font-weight: 700; line-height: 23px; color: #111827; margin-top: 1px; }
+/* 행사 달력 칸: 위에 행사 핀 색 선(--ev) + "10월" + 큰 날짜 */
+.fav-mark.cal { border-radius: 10px; background: #F4F6FA; display: flex; flex-direction: column; align-items: center; padding-top: 7px; }
+.fav-mark.cal::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--ev, #1E5BD6); }
+.fav-mark.cal small { font-size: 10px; font-weight: 500; line-height: 13px; color: #374151; }
+.fav-mark.cal b { font-size: 17px; font-weight: 700; line-height: 21px; color: #1E5BD6; margin-top: 1px; }
 
 /* ---------- 마이페이지 · 설정 · 알림 (Figma "07") ---------- */
 .mypage .header { grid-template-columns: 88px 1fr 88px; }
@@ -849,3 +851,16 @@ input { font-family: inherit; letter-spacing: inherit; }
 .confirm-ok { background: #FFF0F0; color: #C63439; }
 .settings-page .header, .screen:has(.empty-page) .header, .my-home:has(.empty-page-in) .header { background: transparent; }
 .phone:has(.layer:not([hidden]) > .settings-page), .phone:has(.layer:not([hidden]) .empty-page), .phone:has(.layer:not([hidden]) .empty-page-in) { background: #F4F6FA; }
+
+/* 검색어 칩: 한 줄로 두고 옆으로 밀어서 넘기기 */
+.chips.one-line { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; cursor: grab; user-select: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.chips.one-line::-webkit-scrollbar { display: none; }
+.chips.one-line .chip { flex-shrink: 0; white-space: nowrap; }
+.chips.one-line:active { cursor: grabbing; }
+
+/* 행사 목록 아이콘: 지도 행사 핀(물방울 모양) 그대로 */
+.ev-row-pin .ev-drop {
+  width: 28px; height: 28px; border-radius: 50% 50% 50% 0; transform: translateY(-2px) rotate(-45deg);
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(17,24,39,0.18);
+}
+.ev-row-pin .ev-drop svg { width: 14px; height: 14px; transform: rotate(45deg); }
