@@ -26,4 +26,4 @@ const PRINTERS = [
 // 오픈스페이스: 호실 이름에 "오픈스페이스" 또는 "OPEN SPACE"가 들어간 곳을 자동으로 모아요.
 // 따로 추가하고 싶은 호실이 있으면 아래 목록에 호실 id를 넣으세요. (예: "fusion-212" 스터디룸1)
 // 2026-12-20 건물별 오픈스페이스 목록에서 추가
-const EXTRA_OPEN_SPACES = ["eng4-B02-1", "eng5-130", "pharm-101"];
+const EXTRA_OPEN_SPACES = ["eng4-B02-1", "eng5-130", "pharm-101", "eng2-103", "biz-105"];
