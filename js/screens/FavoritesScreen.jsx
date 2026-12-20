@@ -128,7 +128,6 @@ function FavoritesScreen() {
                 mark={
                   <span className="fav-mark room">
                     <small>{floorTag(r.floor)}</small>
-                    <b>{r.number}</b>
                   </span>
                 }
                 title={DB.roomLabel(r)}

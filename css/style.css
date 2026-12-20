@@ -245,7 +245,7 @@ input { font-family: inherit; letter-spacing: inherit; }
 .mpin-me { position: relative; transform: translate(-50%, -50%); display: flex; justify-content: center; }
 .mpin-me > span {
   width: 18px; height: 18px; border-radius: 50%; background: #EF4444; border: 3px solid #fff;
-  box-shadow: 0 0 0 10px rgba(239,68,68,0.2), 0 1px 4px rgba(0,0,0,0.3);
+  box-shadow: 0 0 0 8px rgba(239,68,68,0.2), 0 1px 4px rgba(0,0,0,0.3);
 }
 .mpin-me em { top: 26px; }
 
@@ -590,8 +590,8 @@ input { font-family: inherit; letter-spacing: inherit; }
 .fav-mark.photo { border-radius: 10px; object-fit: cover; }
 .fav-mark.photo.empty { background: var(--bg); color: #6B7280; display: flex; align-items: center; justify-content: center; }
 /* 강의실: 회색 표찰 + 파란 층 배지 (Figma "즐겨찾기 / C안 / 호실 표찰") */
-.fav-mark.room { border-radius: 10px; background: #F4F6FA; display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
-.fav-mark.room small { width: 28px; height: 13px; border-radius: 7px; background: #E1EBFF; font-size: 9.5px; font-weight: 700; line-height: 13px; color: #1E5BD6; text-align: center; }
+.fav-mark.room { border-radius: 10px; background: #F4F6FA; display: flex; align-items: center; justify-content: center; }
+.fav-mark.room small { font-size: 15px; font-weight: 700; line-height: 20px; color: #1E5BD6; text-align: center; }
 .fav-mark.room b { font-size: 13.6px; font-weight: 700; line-height: 23px; color: #374151; margin-top: 1px; letter-spacing: -0.02em; white-space: nowrap; }
 /* 행사: 회색 날짜 (Figma "즐겨찾기 / A안 / 행사 날짜") */
 /* 행사 달력 칸: 위에 행사 핀 색 선(--ev) + "10월" + 큰 날짜 */
