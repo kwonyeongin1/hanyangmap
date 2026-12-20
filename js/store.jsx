@@ -58,9 +58,9 @@ const STORAGE_KEYS = {
   typed: "hanyangmap.typed.v1",         // 내가 친 검색어 그대로 (검색 화면 위 동그란 버튼)
 };
 
-// 길찾기 이력 기본값 (Figma "마이페이지 · 최근 길찾기" 예시와 같은 순서)
+// 예시 길찾기 이력 (Figma "마이페이지 · 최근 길찾기" 예시와 같은 순서) — 설정 > 예시 데이터 불러오기
 // kind: "campus"(건물, id=동 번호) | "event"(행사, id=행사 id), roomId: 강의실, note: 아래 작은 글씨
-const DEFAULT_HISTORY = [
+const SAMPLE_HISTORY = [
   { kind: "campus", id: "317", roomId: "fusion-303", note: "모바일앱개발" },
   { kind: "campus", id: "202", roomId: "sol-415", note: "데이터사이언스의이해" },
   { kind: "campus", id: "206", roomId: "conf-101", note: "학술영어" },
@@ -70,11 +70,16 @@ const DEFAULT_HISTORY = [
 
 const DEFAULT_SETTINGS = { classAlert: true, eventAlert: true, classAlertMin: 10, notifAllowed: true, geoAllowed: true };
 
-const DEFAULT_FAVS = {
+// 예시 즐겨찾기 — 설정 > 예시 데이터 불러오기
+const SAMPLE_FAVS = {
   buildings: ["202", "317"],          // 동 번호
   rooms: ["fusion-303", "sol-415"],   // ROOMS id
   events: ["e1", "e2"],               // EVENTS id
 };
+
+// 처음 켰을 때·초기화했을 때: 즐겨찾기와 길찾기 이력은 비어 있어요
+const DEFAULT_FAVS = { buildings: [], rooms: [], events: [] };
+const DEFAULT_HISTORY = [];
 
 function readStored(key, fallback) {
   try {
@@ -206,10 +211,12 @@ function AppProvider({ children }) {
     setClasses((list) => list.filter((c) => c.id !== id));
   }
 
-  // 설정 > 예시 시간표 불러오기: 지금 시간표를 예시 수업들로 바꿔요
+  // 설정 > 예시 데이터 불러오기: 시간표·즐겨찾기·길찾기 이력을 예시로 바꿔요
   function loadSampleClasses() {
     setClasses(SAMPLE_CLASSES);
-    toast("예시 시간표를 불러왔어요");
+    setFavs(SAMPLE_FAVS);
+    setHistory(SAMPLE_HISTORY);
+    toast("예시 데이터를 불러왔어요");
   }
 
   function resetAll() {

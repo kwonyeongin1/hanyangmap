@@ -3,7 +3,7 @@
 // - type: "general" = 교양(초록 책 아이콘), "major" = 전공(파란 학사모 아이콘)
 // - days: 0=월 1=화 2=수 3=목 4=금 (여러 요일 가능)
 // 처음 시간표는 비어 있어요 (DEFAULT_CLASSES = []).
-// SAMPLE_CLASSES는 예시 시간표 — 마이페이지 > 설정 > "예시 시간표 불러오기"를 누르면 들어가요.
+// SAMPLE_CLASSES는 예시 시간표 — 마이페이지 > 설정 > "예시 데이터 불러오기"를 누르면 들어가요.
 // 앱에서 시간표를 편집하면 localStorage에 저장돼요.
 const DEFAULT_CLASSES = [];
 const SAMPLE_CLASSES = [

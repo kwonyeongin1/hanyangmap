@@ -51,7 +51,7 @@ function Timetable() {
           <EmptyState>
             아직 등록한 수업이 없어요<br />
             오른쪽 위 편집에서 수업을 추가하거나<br />
-            마이페이지 › 설정에서 예시 시간표를 불러올 수 있어요
+            마이페이지 › 설정에서 예시 데이터를 불러올 수 있어요
           </EmptyState>
         )}
         {list.length === 0 && (classes.length > 0 || editing) && <EmptyState>{DAY_NAMES[day]}요일에는 수업이 없어요</EmptyState>}

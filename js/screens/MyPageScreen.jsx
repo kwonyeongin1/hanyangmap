@@ -392,7 +392,7 @@ function SettingsScreen() {
 
         <h2 className="set-section">데이터 관리</h2>
         <div className="set-card set-gap">
-          <MenuRow title="예시 시간표 불러오기" value={`수업 ${SAMPLE_CLASSES.length}개`} onClick={loadSampleClasses} />
+          <MenuRow title="예시 데이터 불러오기" value="시간표·즐겨찾기·기록" onClick={loadSampleClasses} />
         </div>
         <button className="set-card reset-btn" onClick={() => setAskReset(true)}>초기화</button>
       </div>
