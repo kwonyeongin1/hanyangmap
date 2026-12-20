@@ -20,7 +20,6 @@ const PRINTERS = [
   { buildingId: "eng5", floor: "1", name: "130호 해동학술정보관(열람실) 프린트기", x: 12.3, y: 46.7, verified: true },
   { buildingId: "pharm", floor: "1", name: "101호 학생라운지 프린트기", x: 53.8, y: 39, verified: true },
   { buildingId: "lib", floor: "2", name: "205-1호 복사실 프린트기", x: 73.4, y: 22.5, verified: true },
-  { buildingId: "muse", floor: "2", name: "203호 프린트기", x: 36.1, y: 51.7, verified: true },
 ];
 
 // 오픈스페이스: 호실 이름에 "오픈스페이스" 또는 "OPEN SPACE"가 들어간 곳을 자동으로 모아요.

@@ -103,7 +103,7 @@ function FavoritesScreen() {
                   key={c.code}
                   editing={editing}
                   mark={b ? (
-                    <img className="fav-mark photo" src={b.photo} alt="" />
+                    <Img className="fav-mark photo" src={b.photo} />
                   ) : (
                     <span className="fav-mark photo empty"><IconFavBuilding /></span>
                   )}

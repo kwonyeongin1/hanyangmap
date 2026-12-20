@@ -210,3 +210,19 @@ function Toast() {
 function EmptyState({ children }) {
   return <p className="empty">{children}</p>;
 }
+
+// 사진·평면도: 불러오는 동안 회색 반짝이는 자리를 보여주고, 다 받으면 살짝 나타나요
+function Img({ src, alt, className, draggable }) {
+  const [done, setDone] = React.useState(null); // 다 불러온 src
+  const ok = done === src;
+  return (
+    <img
+      src={src}
+      alt={alt || ""}
+      draggable={draggable}
+      className={(className ? className + " " : "") + "img-load" + (ok ? " loaded" : "")}
+      onLoad={() => setDone(src)}
+      onError={() => setDone(src)}
+    />
+  );
+}

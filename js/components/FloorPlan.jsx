@@ -6,8 +6,8 @@ function FloorPlan({ floor, rooms, selectedId, showAll, onPinClick, big, extraPi
   if (!floor) return null;
   const pinned = rooms.filter((r) => r.x != null);
   return (
-    <div className={"floorplan" + (big ? " big" : "")} style={{ aspectRatio: `${floor.w} / ${floor.h}` }}>
-      <img src={floor.plan} alt="평면도" draggable="false" />
+    <div key={floor.plan} className={"floorplan plan-fade" + (big ? " big" : "")} style={{ aspectRatio: `${floor.w} / ${floor.h}` }}>
+      <Img src={floor.plan} alt="평면도" draggable="false" />
       {pinned.map((r) => {
         const selected = r.id === selectedId;
         if (!selected && !showAll) return null;

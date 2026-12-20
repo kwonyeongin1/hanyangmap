@@ -100,13 +100,6 @@ BUILDINGS.push(
       { floor: "2", plan: "assets/plans/gym_2.png", w: 1600, h: 1900 },
       { floor: "3", plan: "assets/plans/gym_3.png", w: 1600, h: 1913 },
     ] },
-  { id: "muse", code: "403", name: "실용음악관", photo: "assets/buildings/muse.jpg",
-    lat: null, lng: null, coordsVerified: false, source: "blog",
-    floors: [
-      { floor: "1", plan: "assets/plans/muse_1.png", w: 1600, h: 1923 },
-      { floor: "2", plan: "assets/plans/muse_2.png", w: 1600, h: 1890 },
-      { floor: "3", plan: "assets/plans/muse_3.png", w: 1600, h: 1853 },
-    ] },
 );
 
 ROOMS.push(
@@ -827,6 +820,7 @@ ROOMS.push(
   { id: "cluster-B06", buildingId: "cluster", floor: "B1", number: "B06", name: "구조시험실", x: 78.9, y: 69.1 },
   { id: "cluster-B06-1", buildingId: "cluster", floor: "B1", number: "B06-1", name: "IT 및 전자부품 시험실", x: 70.4, y: 71.8 },
   { id: "cluster-B07", buildingId: "cluster", floor: "B1", number: "B07", name: "LINC 실험장비보관실", x: 63.4, y: 69.2 },
+  { id: "cluster-B07-1", buildingId: "cluster", floor: "B1", number: "B07-1", name: "B07-1호", x: 58.9, y: 69.1 },
   { id: "cluster-B08", buildingId: "cluster", floor: "B1", number: "B08", name: "살수시험실", x: 46.2, y: 68.0 },
   { id: "cluster-B09", buildingId: "cluster", floor: "B1", number: "B09", name: "교육지원실", x: 34.6, y: 69.9 },
   { id: "cluster-B10", buildingId: "cluster", floor: "B1", number: "B10", name: "IC-PBL PC실", x: 19.2, y: 71.1 },
@@ -939,6 +933,8 @@ ROOMS.push(
   { id: "lions-103", buildingId: "lions", floor: "1", number: "103", name: "Leo랑", x: 63.2, y: 65.8 },
   { id: "lions-104", buildingId: "lions", floor: "1", number: "104", name: "Simba랑", x: 73.8, y: 65.8 },
   { id: "lions-105", buildingId: "lions", floor: "1", number: "105", name: "Simba", x: 83.2, y: 68.9 },
+  { id: "lions-108", buildingId: "lions", floor: "1", number: "108", name: "108호", x: 60.6, y: 9.4 },
+  { id: "lions-109", buildingId: "lions", floor: "1", number: "109", name: "109호", x: 76.4, y: 9.3 },
   // ── lions · 2층
   { id: "lions-201", buildingId: "lions", floor: "2", number: "201", name: "Entertainment Tech. Lab.(공동)", x: 55.3, y: 72.4 },
   { id: "lions-202", buildingId: "lions", floor: "2", number: "202", name: "김정룡 교수 연구실", x: 46.8, y: 78.4 },
@@ -956,9 +952,11 @@ ROOMS.push(
   { id: "lib-103-3", buildingId: "lib", floor: "1", number: "103-3", name: "채용상담실3", x: 40.8, y: 48.7 },
   { id: "lib-104", buildingId: "lib", floor: "1", number: "104", name: "커리어개발센터", x: 32.4, y: 70.5 },
   { id: "lib-106", buildingId: "lib", floor: "1", number: "106", name: "멀티스페이스", x: 77.3, y: 68.6 },
+  { id: "lib-107", buildingId: "lib", floor: "1", number: "107", name: "107호", x: 79.9, y: 43.8 },
   { id: "lib-108", buildingId: "lib", floor: "1", number: "108", name: "학술정보팀장실", x: 79.7, y: 31.0 },
   { id: "lib-109", buildingId: "lib", floor: "1", number: "109", name: "학술정보관장실", x: 80.7, y: 21.6 },
   { id: "lib-110", buildingId: "lib", floor: "1", number: "110", name: "학술정보팀 행정실", x: 66.9, y: 30.7 },
+  { id: "lib-111", buildingId: "lib", floor: "1", number: "111", name: "111호", x: 49.6, y: 48.1 },
   { id: "lib-112", buildingId: "lib", floor: "1", number: "112", name: "미정리서고", x: 59.9, y: 21.3 },
   { id: "lib-113", buildingId: "lib", floor: "1", number: "113", name: "회의실", x: 58.5, y: 40.7 },
   // ── lib · 2층
@@ -972,6 +970,7 @@ ROOMS.push(
   { id: "lib-205-2", buildingId: "lib", floor: "2", number: "205-2", name: "편의점", x: 81.6, y: 37.9 },
   { id: "lib-206", buildingId: "lib", floor: "2", number: "206", name: "연속간행물실(서양서)", x: 64.1, y: 32.1 },
   { id: "lib-207", buildingId: "lib", floor: "2", number: "207", name: "자율위원회", x: 55.3, y: 54.2 },
+  { id: "lib-209", buildingId: "lib", floor: "2", number: "209", name: "209호", x: 69.0, y: 54.2 },
   // ── lib · 3층
   { id: "lib-301", buildingId: "lib", floor: "3", number: "301", name: "동양서자료실1", x: 28.9, y: 23.9 },
   { id: "lib-302", buildingId: "lib", floor: "3", number: "302", name: "동양서자료실2", x: 45.2, y: 66.8 },

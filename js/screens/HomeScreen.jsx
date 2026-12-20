@@ -191,7 +191,7 @@ function HomeScreen() {
 
   return (
     <div className={"screen home" + (labelsHidden ? " far" : "")} ref={boxRef}>
-      <MapView mapRef={mapRef} error={error} />
+      <MapView mapRef={mapRef} error={error} ready={!!map} />
 
       {route ? (
         <button className="map-back fade-in" onClick={endRoute} aria-label="뒤로"><IconBack /></button>
@@ -270,7 +270,7 @@ function PlaceSheet({ target, roomId, me, onClose }) {
       </div>
 
       {target.photo ? (
-        <img className={"info-photo" + (isEvent ? " contain" : "")} src={target.photo} alt="" />
+        <Img className={"info-photo" + (isEvent ? " contain" : "")} src={target.photo} />
       ) : (
         <div className="info-photo empty">{isEvent ? ev.place : "건물 사진이 아직 없어요"}</div>
       )}

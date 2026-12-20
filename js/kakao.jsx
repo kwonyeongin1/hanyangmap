@@ -270,11 +270,17 @@ const pinHtml = {
   me: (label) => `<div class="mpin mpin-me"><span></span>${label ? `<em>${esc(label)}</em>` : ""}</div>`,
 };
 
-// 지도 영역 (SDK 실패 시 안내 문구)
-function MapView({ mapRef, error }) {
+// 지도 영역 (불러오는 동안 로딩 표시, SDK 실패 시 안내 문구)
+function MapView({ mapRef, error, ready }) {
   return (
     <div className="kmap-wrap">
       <div className="kmap" ref={mapRef} />
+      {!ready && !error && (
+        <div className="kmap-loading" role="status">
+          <span className="spinner" />
+          <span>지도를 불러오는 중이에요</span>
+        </div>
+      )}
       {error && (
         <div className="kmap-error">
           <strong>지도를 불러오지 못했어요</strong>

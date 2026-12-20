@@ -57,7 +57,7 @@ function BuildingsScreen() {
     return (
       <FavRow
         key={c.code}
-        mark={b ? <img className="fav-mark photo" src={b.photo} alt="" /> : <span className="fav-mark photo empty"><IconFavBuilding /></span>}
+        mark={b ? <Img className="fav-mark photo" src={b.photo} /> : <span className="fav-mark photo empty"><IconFavBuilding /></span>}
         title={c.name}
         badges={<FacilBadges code={c.code} />}
         sub={campusSub(c)}

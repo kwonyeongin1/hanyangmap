@@ -935,3 +935,26 @@ button:active:not(:disabled) { transform: scale(0.96); }
 .contact-file-note span:last-child { flex-shrink: 0; }
 .contact-file-note b { font-weight: 500; color: #1E5BD6; }
 .contact-ext { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #4B5563; }
+
+/* 층 탭을 바꾸면 평면도가 살짝 떠오르며 바뀌어요 */
+.floorplan.plan-fade { animation: planFade .16s ease-out; }
+@keyframes planFade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .floorplan.plan-fade { animation: none; } }
+
+/* ---- 로딩 상태 ---- */
+/* 지도: SDK를 받는 동안 가운데 동그라미 + 안내 */
+.kmap-loading {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding-bottom: 35%; font-size: 13px; color: var(--text-sub); pointer-events: none; animation: fadeIn .2s ease-out;
+}
+.spinner { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #D6DEEA; border-top-color: var(--blue, #1E5BD6); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* 사진·평면도: 받는 동안 반짝이는 회색 자리, 다 받으면 살짝 나타남 */
+.img-load:not(.loaded) {
+  background-color: #EEF1F5;
+  background-image: linear-gradient(100deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.7) 50%, rgba(255,255,255,0) 70%);
+  background-size: 200% 100%; background-repeat: no-repeat; animation: shimmer 1.2s linear infinite;
+}
+.img-load.loaded { animation: fadeIn .2s ease-out; }
+@keyframes shimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+@media (prefers-reduced-motion: reduce) { .img-load:not(.loaded), .spinner { animation: none; } }

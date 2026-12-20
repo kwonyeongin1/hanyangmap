@@ -51,7 +51,7 @@ function EventScreen({ eventId }) {
         <div className="carousel">
           <div className="carousel-track" ref={trackRef} onScroll={onScroll}>
             {ev.cards.map((src, i) => (
-              <img key={src} src={src} alt={`${ev.title} 카드뉴스 ${i + 1}`} draggable="false" />
+              <Img key={src} src={src} alt={`${ev.title} 카드뉴스 ${i + 1}`} draggable="false" />
             ))}
           </div>
           {ev.cards.length > 1 && (

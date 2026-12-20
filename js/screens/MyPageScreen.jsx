@@ -14,7 +14,7 @@ function HistoryRow({ item, onMore }) {
     <div className="history-row">
       {/* 건물 사진 44px (Figma "길찾기 이력 · 건물 사진 영역") */}
       <button className="history-photo" onClick={go} tabIndex={-1} aria-hidden="true">
-        {t.photo ? <img src={t.photo} alt="" /> : <span className="empty"><IconFavBuilding /></span>}
+        {t.photo ? <Img src={t.photo} /> : <span className="empty"><IconFavBuilding /></span>}
       </button>
       <button className="history-text" onClick={go}>
         <strong>{title}</strong>
