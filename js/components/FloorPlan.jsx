@@ -12,6 +12,8 @@ function FloorPlan({ floor, rooms, selectedId, showAll, onPinClick, big, extraPi
         const selected = r.id === selectedId;
         if (!selected && !showAll) return null;
         return (
+          <React.Fragment key={r.id}>
+          {selected && <span key={"pulse-" + r.id} className="room-pin-pulse" style={{ left: r.x + "%", top: r.y + "%" }} />}
           <button
             key={r.id}
             className={"room-pin" + (selected ? " selected" : "")}
@@ -21,8 +23,10 @@ function FloorPlan({ floor, rooms, selectedId, showAll, onPinClick, big, extraPi
           >
             {selected && <span className="room-pin-label">{r.number}</span>}
           </button>
+          </React.Fragment>
         );
       })}
+      {extraPin && <span className="room-pin-pulse" style={{ left: extraPin.x + "%", top: extraPin.y + "%" }} />}
       {extraPin && (
         <span className="room-pin selected" style={{ left: extraPin.x + "%", top: extraPin.y + "%" }} aria-label={extraPin.label}>
           <span className="room-pin-label">{extraPin.label}</span>

@@ -15,7 +15,11 @@ function Splash({ onDone }) {
 
   return (
     <div className={"splash" + (leaving ? " leaving" : "")} onClick={() => setLeaving(true)} role="presentation">
-      <img className="splash-logo" src="assets/splash_logo.png" alt="하냥맵" />
+      <div className="splash-mark">
+        <span className="splash-ripple" />
+        <span className="splash-shadow" />
+        <img className="splash-logo" src="assets/splash_logo.png" alt="하냥맵" />
+      </div>
       <p className="splash-tagline">한양대 ERICA 캠퍼스 길찾기</p>
     </div>
   );

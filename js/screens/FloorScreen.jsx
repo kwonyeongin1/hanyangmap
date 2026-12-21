@@ -202,12 +202,12 @@ function FloorScreen({ buildingId, floor: initialFloor, roomId }) {
         <SectionTitle count={rooms.length}>{DB.floorLabel(floorId)} 호실</SectionTitle>
         <ul className="room-list">
           {rooms.map((r) => (
-            <li key={r.id}>
-              <button className={"room-row" + (r.id === selectedId ? " active" : "")} onClick={() => pickRoom(r)}>
+            <li key={r.id} className={"room-item" + (r.id === selectedId ? " active" : "")}>
+              <button className="room-row" onClick={() => pickRoom(r)}>
                 <span className="room-no">{r.number}</span>
                 <span className="room-name">{r.name}</span>
-                <IconChevron size={16} />
               </button>
+              <StarButton kind="rooms" id={r.id} />
             </li>
           ))}
         </ul>
