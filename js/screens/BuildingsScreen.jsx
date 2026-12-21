@@ -34,20 +34,25 @@ function FacilBadges({ code }) {
 
 function BuildingRow({ c, onClick }) {
   return (
-    <button className="bld-row" onClick={onClick}>
-      <span className="bld-dong">{c.code}{/^\d/.test(c.code) ? "동" : ""}</span>
-      <span className="bld-main">
-        <span className="bld-name">{c.name}</span>
-        <FacilBadges code={c.code} />
-      </span>
-      <span className="bld-chev"><IconRowChevron /></span>
-    </button>
+    <div className="bld-item">
+      <button className="bld-row" onClick={onClick}>
+        <span className="bld-dong">{c.code}{/^\d/.test(c.code) ? "동" : ""}</span>
+        <span className="bld-main">
+          <span className="bld-name">{c.name}</span>
+          <FacilBadges code={c.code} />
+        </span>
+      </button>
+      <StarButton kind="buildings" id={c.code} />
+      <button className="bld-chev" onClick={onClick} aria-label={`${c.name} 보기`} tabIndex={-1}><IconRowChevron /></button>
+    </div>
   );
 }
 
 function BuildingsScreen() {
   const app = useApp();
   const favBuildings = app.favs.buildings.map(DB.campus).filter(Boolean);
+  const [favOpen, setFavOpen] = React.useState(false);   // 즐겨찾기 건물: 처음엔 3개만, "전체 보기"로 펼침
+  const favMore = favBuildings.length > FAV_PREVIEW;
 
   const row = (c) => <BuildingRow key={c.code} c={c} onClick={() => openBuilding(app, c.code)} />;
 
@@ -73,8 +78,14 @@ function BuildingsScreen() {
       <div className="list-page bld-list">
         {favBuildings.length > 0 && (
           <section className="fav-card bld-fav">
-            <h2 className="fav-card-title"><span className="bld-fav-star"><IconStar size={18} /></span>즐겨찾기한 건물</h2>
-            {favBuildings.map(favRow)}
+            <h2 className="fav-card-title"><span className="bld-fav-star"><IconStar size={18} solid /></span>즐겨찾기한 건물</h2>
+            {(favOpen || !favMore ? favBuildings : favBuildings.slice(0, FAV_PREVIEW)).map(favRow)}
+            {favMore && (
+              <button className="fav-more" onClick={() => setFavOpen(!favOpen)} aria-expanded={favOpen}>
+                {favOpen ? "접기" : `전체 보기 (${favBuildings.length})`}
+                <span className={"fav-more-arrow" + (favOpen ? " up" : "")}><IconChevron size={14} /></span>
+              </button>
+            )}
           </section>
         )}
         {CAMPUS_GROUPS.map((g) => (

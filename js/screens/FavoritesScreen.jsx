@@ -16,8 +16,14 @@ function eventDate(ev) {
 // 카드 제목 왼쪽 분류 아이콘 (Figma "즐겨찾기 / 분류 아이콘": 건물 파랑, 강의실 초록 책, 행사 보라 달력)
 const FAV_KIND_ICON = { building: IconFavBuilding, room: IconFavBook, event: IconFavCalendar };
 
-function FavCard({ kind, title, count, children }) {
+// 처음엔 FAV_PREVIEW개만 보여주고, 더 있으면 아래 "전체 보기"로 펼쳐요 (편집 중엔 전부)
+const FAV_PREVIEW = 3;
+function FavCard({ kind, title, count, editing, children }) {
   const KindIcon = FAV_KIND_ICON[kind];
+  const [open, setOpen] = React.useState(false);
+  const rows = React.Children.toArray(children);
+  const more = rows.length > FAV_PREVIEW;
+  const showAll = open || editing || !more;
   return (
     <section className={"fav-card " + kind}>
       <h2 className="fav-card-title">
@@ -25,7 +31,13 @@ function FavCard({ kind, title, count, children }) {
         {title}
         <span className="fav-count">{count}</span>
       </h2>
-      {children}
+      {showAll ? rows : rows.slice(0, FAV_PREVIEW)}
+      {more && !editing && (
+        <button className="fav-more" onClick={() => setOpen(!open)} aria-expanded={open}>
+          {open ? "접기" : `전체 보기 (${rows.length})`}
+          <span className={"fav-more-arrow" + (open ? " up" : "")}><IconChevron size={14} /></span>
+        </button>
+      )}
     </section>
   );
 }
@@ -95,7 +107,7 @@ function FavoritesScreen() {
         )}
 
         {buildings.length > 0 && (
-          <FavCard kind="building" title="건물" count={buildings.length}>
+          <FavCard editing={editing} kind="building" title="건물" count={buildings.length}>
             {buildings.map((c) => {
               const b = DB.buildingByCode(c.code);
               return (
@@ -120,7 +132,7 @@ function FavoritesScreen() {
         )}
 
         {rooms.length > 0 && (
-          <FavCard kind="room" title="강의실" count={rooms.length}>
+          <FavCard editing={editing} kind="room" title="강의실" count={rooms.length}>
             {rooms.map((r) => (
               <FavRow
                 key={r.id}
@@ -142,7 +154,7 @@ function FavoritesScreen() {
         )}
 
         {events.length > 0 && (
-          <FavCard kind="event" title="행사" count={events.length}>
+          <FavCard editing={editing} kind="event" title="행사" count={events.length}>
             {events.map((ev) => {
               const d = eventDate(ev);
               return (

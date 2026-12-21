@@ -208,6 +208,9 @@ function FloorScreen({ buildingId, floor: initialFloor, roomId }) {
                 <span className="room-name">{r.name}</span>
               </button>
               <StarButton kind="rooms" id={r.id} />
+              <button className="room-chev" onClick={() => pickRoom(r)} aria-label={`${r.number}호 보기`} tabIndex={-1}>
+                <IconChevron size={16} />
+              </button>
             </li>
           ))}
         </ul>
