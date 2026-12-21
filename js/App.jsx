@@ -20,6 +20,7 @@ const STACK_SCREENS = {
 function Shell() {
   const { tab, stack, nav, route, endRoute } = useApp();
   useClassAlerts(); // 수업 시작 10분 전 알림
+  useEventAlerts(); // 저장한 행사 전날·1시간 전 알림
   // 휴대폰 뒤로가기: 이동한 화면 → 한 칸 뒤로, 길찾기 → 길찾기 끝, 다른 탭 → 홈 탭
   useBackHandler(tab !== "home", () => nav.goTab("home"));
   useBackHandler(!!route, endRoute);

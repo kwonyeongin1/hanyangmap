@@ -496,6 +496,58 @@ function useClassAlerts() {
   }, [classes, settings.classAlert, settings.classAlertMin, settings.notifAllowed]);
 }
 
+// ---- 저장한 행사 알림 ----
+// 즐겨찾기한 행사가 있으면, 앱이 열려 있는 동안 1분마다 확인해서
+//  - 행사 전날: "내일 ○○ 행사가 있어요"
+//  - 시작 1시간 전: "○○ 행사가 곧 시작해요"
+// 행사 날짜는 when 글자에서 읽어요: "10.14(수) 13:00–15:00", "10.27(화)–28(수) 12:00–16:00"(이틀이면 날마다)
+const EVENT_YEAR = 2026;   // 행사 데이터에 연도가 없어서 (모두 2026년 2학기 행사)
+function eventStarts(ev) {
+  const m = /^(\d+)\.(\d+)\([^)]*\)(?:\s*[–-]\s*(?:(\d+)\.)?(\d+)\([^)]*\))?\s+(\d+):(\d+)/.exec(ev.when || "");
+  if (!m) return [];
+  const [, mo, d1, mo2, d2, hh, mm] = m.map((v) => (v === undefined ? undefined : +v));
+  const first = new Date(ev.year || EVENT_YEAR, mo - 1, d1, hh, mm);
+  if (!d2) return [first];
+  const last = new Date(ev.year || EVENT_YEAR, (mo2 || mo) - 1, d2, hh, mm);
+  const days = [];
+  for (let t = new Date(first); t <= last && days.length < 14; t.setDate(t.getDate() + 1)) days.push(new Date(t));
+  return days;
+}
+function useEventAlerts() {
+  const { favs, settings, pushAlert } = useApp();
+  React.useEffect(() => {
+    function send(alert) {
+      pushAlert(alert);
+      let shown = false;
+      try { shown = !!sessionStorage.getItem(alert.key); } catch (e) { /* 무시 */ }
+      if (notifPermission() === "granted" && settings.notifAllowed !== false && !shown) {
+        showSystemNotification(alert.title, alert.body);
+        try { sessionStorage.setItem(alert.key, "1"); } catch (e) { /* 무시 */ }
+      }
+    }
+    function check() {
+      if (settings.eventAlert === false) return;
+      const now = new Date();
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toDateString();
+      favs.events.map(DB.event).filter(Boolean).forEach((ev) => {
+        eventStarts(ev).forEach((start) => {
+          const day = start.toDateString();
+          const left = (start - now) / 60000;
+          if (day === tomorrow) {
+            send({ key: `event-${ev.id}-${day}-eve`, title: `내일 ${ev.title} 행사가 있어요`, body: `${ev.when} · ${ev.place}` });
+          }
+          if (left > 0 && left <= 60) {
+            send({ key: `event-${ev.id}-${day}-soon`, title: `${ev.title} 행사가 곧 시작해요`, body: `${ev.when} · ${ev.place}` });
+          }
+        });
+      });
+    }
+    check();
+    const t = setInterval(check, 60000);
+    return () => clearInterval(t);
+  }, [favs.events, settings.eventAlert, settings.notifAllowed]);
+}
+
 // ---- 문의하기 · 앱 정보 ----
 const APP_VERSION = "1.0.0";
 const APP_UPDATED = "2026.12.18";
